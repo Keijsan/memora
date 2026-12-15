@@ -1,4 +1,4 @@
-package storycard
+package main
 
 import (
 	"encoding/json"

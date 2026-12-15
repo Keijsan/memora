@@ -1,4 +1,4 @@
-package storycard
+package main
 
 import (
 	"embed"
@@ -16,7 +16,6 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
-	"sync"
 	"time"
 
 	"golang.org/x/crypto/bcrypt"
@@ -44,8 +43,8 @@ type User struct {
 	Phone, WeddingDate string
 }
 
-// Run is the local/VPS server (cmd/server). Database: DATABASE_URL (Postgres) if set, else data/app.db (SQLite).
-func Run() {
+// Local, VPS and Vercel (Go framework mode runs this binary with PORT set). Database: DATABASE_URL (Postgres) if set, else data/app.db (SQLite).
+func main() {
 	def := ":8080"
 	if p := os.Getenv("PORT"); p != "" { // hosts that pick the port (Render, Railway, Vercel's Go framework mode)
 		def = ":" + p
@@ -72,25 +71,6 @@ func Run() {
 		ReadHeaderTimeout: 10 * time.Second, ReadTimeout: 2 * time.Minute, WriteTimeout: 2 * time.Minute, IdleTimeout: 2 * time.Minute,
 	}
 	log.Fatal(srv.ListenAndServe())
-}
-
-// Handler is the whole app as one http.Handler, for serverless hosts (api/index.go on Vercel).
-// It connects on the first request, so a cold start reads DATABASE_URL from the host's environment.
-func Handler() http.Handler {
-	var once sync.Once
-	var h http.Handler
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		once.Do(func() {
-			app, err := newApp(os.Getenv("DATABASE_URL"))
-			if err != nil {
-				log.Printf("startup: %v", err)
-				h = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { http.Error(w, "Hệ thống đang bảo trì.", 503) })
-				return
-			}
-			h = app.routes()
-		})
-		h.ServeHTTP(w, r)
-	})
 }
 
 func newApp(dsn string) (*App, error) {

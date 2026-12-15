@@ -1,14 +1,13 @@
 # Memora — thiệp cưới online (Go)
 
 ```sh
-go run ./cmd/server -addr :8080   # local: SQLite ở data/app.db (tự tạo)
-DATABASE_URL=postgres://… go run ./cmd/server   # hoặc chạy với Postgres/Neon
+go run . -addr :8080   # local: SQLite ở data/app.db (tự tạo)
+DATABASE_URL=postgres://… go run .   # hoặc chạy với Postgres/Neon
 go test ./...
 ```
 
 ## Cấu trúc
-- `cmd/server/main.go` — chạy như web server thường; `api/index.go` — entrypoint cho Vercel
-- `main.go` — routes, auth (session cookie `sid`), render template; `Run()` / `Handler()`
+- `main.go` — routes, auth (session cookie `sid`), render template; `main()` nghe cổng `PORT` (Vercel tự build thư mục gốc thành server)
 - `db.go` — schema, chạy cả SQLite lẫn Postgres (câu SQL viết một lần với `?`)
 - `security.go` — header bảo mật, giới hạn tốc độ (lưu trong DB)
 - `admin.go` — màn /admin cấp gói
@@ -51,7 +50,7 @@ Thanh toán, thư viện sticker/nhạc, trợ lý AI, Video LED, đơn thiết 
 ## Deploy lên Vercel + Neon (miễn phí)
 1. **Neon** (neon.tech) → tạo project, region Singapore → *Connection string* → bật **Pooled connection**
    → copy chuỗi dạng `postgresql://…-pooler….neon.tech/neondb?sslmode=require`.
-2. Kiểm tra trên máy trước: `DATABASE_URL='<chuỗi trên>' go run ./cmd/server` → mở localhost:8080, đăng ký thử.
+2. Kiểm tra trên máy trước: `DATABASE_URL='<chuỗi trên>' go run .` → mở localhost:8080, đăng ký thử.
    Bảng được tạo tự động lần chạy đầu.
 3. **Vercel**: `npm i -g vercel` → `vercel login` → trong thư mục dự án chạy `vercel` (lần đầu: tạo project, giữ mặc định).
 4. Thêm biến môi trường (Production):
