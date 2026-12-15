@@ -89,7 +89,7 @@
   R.shape = b => {
     const e = h('div', 'shape')
     Object.assign(e.style, {
-      background: b.fill || '#ccc', borderRadius: b.shape === 'circle' ? '50%' : (b.radius || 0) + 'px',
+      background: b.fill || '#ccc', borderRadius: b.shape === 'circle' ? '50%' : b.arch ? `${(b.w || 100) / 2}px ${(b.w || 100) / 2}px 0 0` : (b.radius || 0) + 'px',
       border: b.stroke ? `${b.strokeW || 1}px solid ${b.stroke}` : '',
     })
     return e

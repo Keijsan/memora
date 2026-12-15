@@ -62,6 +62,7 @@
   {{if eq .Cover "arch"}}<small>Save the date</small><img src="/static/tpl/couple.svg" alt=""><b style="font-family:{{css .Font}}">WEDDING</b><i style="color:{{$ca}}">Gia Huy · Minh Anh</i>
   {{else if eq .Cover "photo"}}<i style="color:{{$ca}};font-family:{{css .Font}}">Love<br>Begins</i><small>Gia Huy &amp; Minh Anh</small>
   {{else if eq .Cover "polaroid"}}<i style="font-family:{{css .Font}}">We got married</i><img src="/static/tpl/couple.svg" alt=""><span class="seal" style="background:{{$ca}}">♥</span><i style="font-family:{{css .Font}};font-size:17px;white-space:nowrap;margin-top:10px">Gia Huy &amp; Minh Anh</i>
+  {{else if eq .Cover "deco"}}<small style="color:{{$ca}}">The wedding of</small><span class="ring" style="border-color:{{$ca}}">&amp;</span><img src="/static/tpl/couple.svg" alt="" style="outline-color:{{$ca}}"><i>Gia Huy &amp; Minh Anh</i>
   {{else}}<b style="font-family:{{css .Font}}">WELCOME TO<br><span>OUR WEDDING</span></b><img src="/static/tpl/couple.svg" alt=""><i style="font-family:{{css .Font}}">Gia Huy &amp; Minh Anh</i>{{end}}
 </div>{{end}}
 

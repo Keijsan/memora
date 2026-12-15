@@ -87,6 +87,11 @@ section{padding:80px 0}
 .ph-editorial{align-items:stretch!important;text-align:left!important}
 .ph-editorial b{font-weight:400;font-size:15px;letter-spacing:.18em;line-height:1.3}.ph-editorial b span{display:block;text-align:right;font-size:11px}
 .ph-editorial img{width:100%;aspect-ratio:1/1.05}.ph-editorial i{font-family:inherit;font-style:italic;font-size:15px}
+.ph-deco::after{opacity:.6!important;border-color:currentColor}
+.ph-deco small{font-size:8px!important;margin-top:4px}
+.ph-deco .ring{width:46px;height:46px;border:1.5px solid;border-radius:50%;display:grid;place-items:center;font:28px 'Pinyon Script',cursive;background:repeating-conic-gradient(from 0deg,rgba(201,164,92,.35) 0 1deg,transparent 1deg 15deg)}
+.ph-deco img{width:62%;aspect-ratio:3/4;border-radius:999px 999px 0 0;outline:1px solid;outline-offset:3px;margin-top:4px}
+.ph-deco i{font-family:'Pinyon Script',cursive!important;font-size:19px;white-space:nowrap;margin-top:8px}
 .tpl .label{display:block;margin-top:12px;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .badge{position:absolute;top:10px;right:10px;font-size:9px;background:var(--gold);color:#fff;border-radius:999px;padding:2px 7px;z-index:1;letter-spacing:.1em}
 

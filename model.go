@@ -71,6 +71,8 @@ var templates = []Template{
 	{ID: "rose-letter", Name: "Thư Hồng Phấn", Category: "wedding", Tier: "basic", Bg: "#fff7f5", Fg: "#4b2a2e", Accent: "#a33b4a", CoverBg: "#f6e3e0", CoverFg: "#4b2a2e", CoverAccent: "#8c1d2a", Font: "Dancing Script", Cover: "polaroid"},
 	{ID: "linen-editorial", Name: "Tạp Chí Vải Lanh", Category: "wedding", Tier: "basic", Bg: "#f6f1ea", Fg: "#3b332c", Accent: "#9a7b5b", CoverBg: "#ece4d8", CoverFg: "#3b332c", Font: "Cormorant Garamond", Cover: "editorial"},
 	{ID: "noir-editorial", Name: "Đen Trắng Thanh Lịch", Category: "wedding", Tier: "basic", Bg: "#ffffff", Fg: "#1c1c1c", Accent: "#1c1c1c", CoverBg: "#f2f2f0", CoverFg: "#1c1c1c", CoverAccent: "#8a8a86", Font: "Playfair Display", Cover: "editorial"},
+	// hand-designed premium: every section has its own layout (decoDoc)
+	{ID: "emerald-deco", Name: "Ngọc Lục Bảo Deco", Category: "wedding", Tier: "premium", Bg: "#f7f1e5", Fg: "#1c3a33", Accent: "#a07a36", CoverBg: "#0e2a24", CoverFg: "#efe0bf", CoverAccent: "#c9a45c", Font: "Cormorant Garamond", Cover: "deco"},
 	{ID: "candy", Name: "Candy Birthday", Category: "birthday", Tier: "free", Bg: "#fff2f7", Fg: "#4a2340", Accent: "#e5679b", CoverBg: "#ffd6e6", CoverFg: "#4a2340", Font: "Quicksand"},
 }
 
@@ -207,7 +209,7 @@ func buildDoc(t Template) M {
 			text(28, 662, 334, "{{weekday}}, {{dateDot}} · {{time}}", 13, M{"color": t.CoverFg, "align": "left", "ls": 2, "anim": M{"in": "fade", "d": 1000}}))
 	}
 
-	return M{
+	d := M{
 		"v": 1,
 		"info": M{"groom": "Gia Huy", "bride": "Minh Anh", "groomFull": "Trần Gia Huy", "brideFull": "Nguyễn Minh Anh",
 			"groomFather": "Ông Trần Văn A", "groomMother": "Bà Lê Thị B", "brideFather": "Ông Nguyễn Văn C", "brideMother": "Bà Phạm Thị D",
@@ -262,6 +264,11 @@ func buildDoc(t Template) M {
 				text(20, 330, 350, "{{groom}} & {{bride}}", 28, M{"font": t.Font, "color": ca})),
 		},
 	}
+	if t.Cover == "deco" {
+		d["sections"] = decoSections(t, text, box, sec, photo)
+		d["settings"].(M)["falling"] = "fireflies"
+	}
+	return d
 }
 
 type Review struct{ Name, Text, Date string }
@@ -272,4 +279,144 @@ var reviews = []Review{
 	{"Khách hàng B", "Gửi link riêng cho từng khách tiện lắm, biết ngay ai sẽ đến.", "24/11/2026"},
 	{"Khách hàng C", "Có nhạc nền và album ảnh, đúng thứ mình cần.", "10/11/2026"},
 	{"Khách hàng D", "Mừng cưới QR giúp khách ở xa gửi quà dễ dàng.", "02/11/2026"},
+}
+
+// decoSections is the hand-designed Art Deco premium layout: emerald + gold, double gold frames,
+// a sunburst behind a monogram ring, arch photos in gold outlines. Coordinates are on the 390px canvas.
+func decoSections(t Template, text func(x, y, w int, s string, size int, extra M) M,
+	box func(typ string, x, y, w, h int, extra M) M, sec func(name string, h int, bg string, blocks ...M) M,
+	photo func(x, y, w, h int, extra M) M) []any {
+	E, G, GL, IV, A := t.CoverBg, t.CoverAccent, t.CoverFg, t.Bg, t.Accent // emerald, gold, light gold, ivory, dark gold (on ivory)
+	const script, serif = "Pinyon Script", "Cormorant Garamond"
+	in := func(kind string, d int) M { return M{"in": kind, "d": d} }
+	slow := func(kind string, d int) M { return M{"in": kind, "d": d, "s": "slow"} }
+	frame := func(x, y, w, h int, c string, o float64, extra M) M {
+		m := M{"shape": "rect", "fill": "transparent", "stroke": c, "strokeW": 1, "o": o, "anim": in("fade", 0)}
+		for k, v := range extra {
+			m[k] = v
+		}
+		return box("shape", x, y, w, h, m)
+	}
+	diamond := func(cx, cy, size int, c string, d int) M {
+		return box("shape", cx-size/2, cy-size/2, size, size, M{"shape": "rect", "fill": c, "r": 45, "anim": in("zoom", d)})
+	}
+	ornament := func(y int, c string, d int) []M { // ——— ◆ ———
+		return []M{
+			box("shape", 85, y, 95, 1, M{"shape": "rect", "fill": c, "o": 0.7, "anim": in("right", d)}),
+			diamond(195, y, 10, c, d+150),
+			box("shape", 210, y, 95, 1, M{"shape": "rect", "fill": c, "o": 0.7, "anim": in("left", d)}),
+		}
+	}
+	monogram := func(cy, d int) []M { // sunburst rays behind a gold ring holding an ampersand
+		var bs []M
+		for i := 0; i < 12; i++ {
+			bs = append(bs, box("shape", 70, cy, 250, 1, M{"shape": "rect", "fill": G, "o": 0.4, "r": i * 15, "anim": in("fade", d+i*40)}))
+		}
+		return append(bs,
+			box("shape", 135, cy-60, 120, 120, M{"shape": "circle", "fill": E, "stroke": G, "strokeW": 2, "z": 3, "anim": in("stamp", d+500)}),
+			box("shape", 144, cy-51, 102, 102, M{"shape": "circle", "fill": "transparent", "stroke": G, "strokeW": 1, "o": 0.5, "z": 3, "anim": in("stamp", d+600)}),
+			text(135, cy-46, 120, "&", 66, M{"font": script, "color": GL, "z": 4, "lh": 1.2, "anim": in("pop", d+900)}),
+		)
+	}
+	join := func(groups ...[]M) []M {
+		var all []M
+		for _, g := range groups {
+			all = append(all, g...)
+		}
+		return all
+	}
+	s := func(name string, h int, bg string, groups ...[]M) any { return sec(name, h, bg, join(groups...)...) }
+	label := func(y int, s string, c string) M {
+		return text(20, y, 350, s, 12, M{"color": c, "ls": 6, "weight": 600, "anim": in("fade", 0)})
+	}
+	title := func(y int, s string, c string) M {
+		return text(20, y, 350, s, 44, M{"font": script, "color": c, "anim": in("draw", 100)})
+	}
+
+	return []any{
+		s("Bìa thiệp", 780, E,
+			[]M{frame(14, 14, 362, 752, G, 1, nil), frame(22, 22, 346, 736, G, 0.45, nil),
+				diamond(14, 14, 10, G, 200), diamond(376, 14, 10, G, 200), diamond(14, 766, 10, G, 200), diamond(376, 766, 10, G, 200),
+				text(20, 52, 350, "THE WEDDING OF", 11, M{"color": G, "ls": 7, "weight": 600, "anim": in("fade", 0)})},
+			monogram(170, 100),
+			[]M{box("shape", 71, 262, 248, 318, M{"shape": "rect", "fill": "transparent", "stroke": G, "strokeW": 1, "arch": true, "anim": in("fade", 900)}),
+				photo(80, 271, 230, 300, M{"arch": true, "anim": slow("zoom", 1000)}),
+				text(15, 598, 360, "{{groom}} & {{bride}}", 38, M{"font": script, "color": GL, "anim": slow("draw", 1500)})},
+			ornament(664, G, 1900),
+			[]M{text(20, 684, 350, "{{weekday}}  ·  {{dateDot}}  ·  {{time}}", 12, M{"color": GL, "ls": 3, "anim": in("up", 2100)}),
+				text(20, 716, 350, "Trân trọng kính mời {{guestName}}", 13, M{"color": G, "italic": true, "font": serif, "anim": in("up", 2300)})}),
+
+		s("Lời ngỏ", 540, IV,
+			[]M{frame(20, 20, 350, 500, A, 0.35, nil)}, ornament(64, A, 0),
+			[]M{title(90, "Chúng mình kết hôn", A),
+				text(40, 180, 310, "“Hai con người, một lời hứa — cùng nhau đi hết những năm tháng còn lại.”", 22, M{"font": serif, "italic": true, "lh": 1.5, "anim": in("fade", 400)}),
+				text(40, 320, 310, "Trân trọng kính mời {{guestName}}\nđến chung vui trong ngày trọng đại của chúng mình", 15, M{"lh": 1.8, "anim": in("up", 600)})},
+			ornament(450, A, 800)),
+
+		s("Hai gia đình", 470, IV,
+			[]M{label(40, "HAI GIA ĐÌNH", A)}, ornament(72, A, 100),
+			[]M{text(15, 110, 175, "NHÀ TRAI", 11, M{"color": A, "ls": 4, "weight": 600, "anim": in("right", 200)}),
+				text(15, 140, 175, "{{groomFather}}\n{{groomMother}}", 14, M{"lh": 1.8, "anim": in("right", 300)}),
+				text(15, 230, 175, "{{groomFull}}", 28, M{"font": script, "color": A, "anim": in("right", 500)}),
+				text(15, 285, 175, "CHÚ RỂ", 10, M{"ls": 4, "o": 0.7, "anim": in("fade", 600)}),
+				box("shape", 195, 110, 1, 210, M{"shape": "rect", "fill": A, "o": 0.45, "anim": in("fade", 200)}),
+				diamond(195, 215, 10, A, 400),
+				text(200, 110, 175, "NHÀ GÁI", 11, M{"color": A, "ls": 4, "weight": 600, "anim": in("left", 200)}),
+				text(200, 140, 175, "{{brideFather}}\n{{brideMother}}", 14, M{"lh": 1.8, "anim": in("left", 300)}),
+				text(200, 230, 175, "{{brideFull}}", 28, M{"font": script, "color": A, "anim": in("left", 500)}),
+				text(200, 285, 175, "CÔ DÂU", 10, M{"ls": 4, "o": 0.7, "anim": in("fade", 600)})},
+			ornament(380, A, 700)),
+
+		s("Khoảnh khắc", 620, E,
+			[]M{frame(14, 14, 362, 592, G, 0.45, nil), title(40, "Our story", GL),
+				box("shape", 20, 112, 186, 276, M{"shape": "rect", "fill": "transparent", "stroke": G, "strokeW": 1, "arch": true, "anim": in("fade", 200)}),
+				photo(28, 120, 170, 260, M{"arch": true, "anim": slow("up", 300)}),
+				box("shape", 202, 252, 166, 236, M{"shape": "rect", "fill": "transparent", "stroke": G, "strokeW": 1, "anim": in("fade", 500)}),
+				photo(190, 240, 166, 236, M{"z": 2, "anim": slow("up", 600)}),
+				text(30, 520, 330, "Từ những ngày đầu tiên đến mãi về sau", 16, M{"font": serif, "italic": true, "color": GL, "anim": in("fade", 900)})},
+			ornament(570, G, 1000)),
+
+		s("Tiệc cưới", 760, IV,
+			[]M{label(40, "TIỆC CƯỚI", A)}, ornament(72, A, 100),
+			[]M{frame(30, 100, 330, 310, A, 0.9, M{"anim": in("zoom", 100)}), frame(38, 108, 314, 294, A, 0.35, M{"anim": in("zoom", 200)}),
+				text(40, 135, 310, "{{weekday}}", 13, M{"ls": 5, "upper": true, "anim": in("fade", 300)}),
+				text(40, 160, 310, "{{dateDot}}", 48, M{"font": serif, "color": A, "weight": 600, "anim": in("pop", 400)}),
+				box("shape", 165, 232, 60, 1, M{"shape": "rect", "fill": A, "anim": in("fade", 600)}),
+				text(40, 246, 310, "{{time}}", 22, M{"font": serif, "anim": in("up", 700)}),
+				text(40, 290, 310, "{{venue}}", 24, M{"font": serif, "italic": true, "color": A, "anim": in("up", 800)}),
+				text(55, 334, 280, "{{address}}", 13, M{"lh": 1.6, "anim": in("up", 900)}),
+				box("map", 30, 440, 330, 280, M{"anim": in("up", 300)})}),
+
+		s("Lịch cưới", 560, IV,
+			[]M{title(40, "Save the date", A), box("calendar", 30, 130, 330, 380, M{"color": t.Fg, "accent": A, "anim": in("up", 200)})}),
+
+		s("Đếm ngược", 360, E,
+			[]M{frame(14, 14, 362, 332, G, 0.45, nil), title(50, "Đếm ngược", GL)}, ornament(130, G, 200),
+			[]M{box("countdown", 20, 165, 350, 110, M{"color": GL, "accent": G, "anim": in("up", 300)})}),
+
+		s("Album ảnh", 740, IV,
+			[]M{title(40, "Album of love", A)}, ornament(120, A, 200),
+			[]M{box("album", 10, 150, 370, 550, M{"images": []any{}, "cols": 3, "gap": 4})}),
+
+		s("Xác nhận tham dự", 740, IV,
+			[]M{label(40, "XÁC NHẬN THAM DỰ", A)}, ornament(72, A, 100),
+			[]M{text(30, 100, 330, "Sự hiện diện của bạn là niềm vinh hạnh của chúng mình", 15, M{"font": serif, "italic": true, "anim": in("fade", 200)}),
+				box("rsvp", 25, 180, 340, 520, M{"color": t.Fg, "accent": A})}),
+
+		s("Hộp mừng cưới", 580, IV,
+			[]M{label(40, "HỘP MỪNG CƯỚI", A)}, ornament(72, A, 100),
+			[]M{text(30, 100, 330, "Gửi quà mừng tới cô dâu & chú rể", 15, M{"font": serif, "italic": true}),
+				box("qr", 45, 170, 300, 360, M{"color": t.Fg})}),
+
+		s("Sổ lời chúc", 660, IV,
+			[]M{title(40, "Lời chúc", A), box("wishes", 25, 130, 340, 490, M{"color": t.Fg, "accent": A})}),
+
+		s("Kết thúc", 600, E,
+			[]M{frame(14, 14, 362, 572, G, 1, nil), frame(22, 22, 346, 556, G, 0.45, nil)},
+			monogram(150, 0),
+			[]M{text(20, 270, 350, "Thank you", 58, M{"font": script, "color": GL, "anim": slow("draw", 900)}),
+				text(40, 380, 310, "Cảm ơn bạn đã là một phần trong hành trình của chúng mình. Hẹn gặp bạn trong ngày vui!", 15, M{"font": serif, "italic": true, "color": GL, "lh": 1.7, "anim": in("fade", 1200)})},
+			ornament(480, G, 1400),
+			[]M{text(20, 505, 350, "{{groom}} & {{bride}}", 30, M{"font": script, "color": G, "anim": in("up", 1600)})}),
+	}
 }
