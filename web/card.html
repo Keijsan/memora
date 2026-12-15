@@ -22,11 +22,17 @@ body{margin:0;font-family:system-ui,sans-serif;background:#222}
 #env .seal{width:86px;height:86px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;margin:30px auto;animation:pulse 2s infinite;color:#fff}
 #env button,.pill{border:0;border-radius:999px;padding:12px 28px;font:600 14px system-ui;cursor:pointer;color:#fff}
 @keyframes pulse{50%{transform:scale(1.07)}}
-#curtain{position:fixed;inset:0;z-index:60;display:flex;cursor:pointer}
-#curtain div{flex:1;background:repeating-linear-gradient(90deg,#7b1e2b 0 18px,#5e1420 18px 36px);transition:transform 1.4s cubic-bezier(.7,0,.3,1);box-shadow:inset 0 0 60px rgba(0,0,0,.5)}
-#curtain.open div:first-child{transform:translateX(-100%)}#curtain.open div:last-child{transform:translateX(100%)}
-#curtain.open{pointer-events:none}
-#curtain span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#fff;font:600 13px system-ui;letter-spacing:.2em;background:rgba(0,0,0,.35);padding:10px 20px;border-radius:999px;transition:opacity .4s}
+/* stage curtain: two panels gather toward the edges (transform only, so it stays on the GPU), a valance lifts away */
+#curtain{position:fixed;inset:0;z-index:60;cursor:pointer;overflow:hidden;transition:opacity .5s 1.5s}
+#curtain .p{position:absolute;top:0;bottom:0;width:50.5%;will-change:transform;backface-visibility:hidden;transition:transform 1.7s cubic-bezier(.6,.05,.25,1);
+background:linear-gradient(90deg,rgba(0,0,0,.35),transparent 14% 86%,rgba(0,0,0,.35)),repeating-linear-gradient(90deg,#8d2434 0,#5c1220 12px,#8d2434 24px)}
+#curtain .l{left:0;transform-origin:0 50%}#curtain .r{right:0;transform-origin:100% 50%}
+#curtain.open .l{transform:scaleX(.1)}#curtain.open .r{transform:scaleX(.1)}
+#curtain .v{position:absolute;left:0;right:0;top:0;height:54px;z-index:2;will-change:transform;transition:transform .9s .25s ease-in;
+background:linear-gradient(#4a0e18,#7b1e2b);border-bottom:3px solid #c9a45c;box-shadow:0 6px 14px rgba(0,0,0,.35)}
+#curtain.open .v{transform:translateY(-110%)}
+#curtain.open{opacity:0;pointer-events:none}
+#curtain span{position:absolute;left:50%;top:50%;z-index:3;transform:translate(-50%,-50%);color:#fff;font:600 13px system-ui;letter-spacing:.2em;background:rgba(0,0,0,.35);padding:10px 20px;border-radius:999px;transition:opacity .3s}
 #curtain.open span{opacity:0}
 #iris{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;cursor:pointer;padding:24px}
 #iris .names{font-size:44px}
@@ -112,12 +118,13 @@ const startMusic = () => audio?.play().then(() => document.getElementById('music
   .catch(() => addEventListener('pointerdown', startMusic, { once: true }))
 
 // --- opening effect
-const opened = () => { startMusic(); startFalling() }
+// music must start inside the tap; the heavier layers (falling, film grain) wait until the opening animation is over
+const opened = (after = 0) => { startMusic(); setTimeout(() => { startFalling(); if (S.vintage) document.body.append(el('div', { id: 'vint' })) }, after) }
 if (q.has('open') || embedded && DEMO === false || !S.opening || S.opening === 'none') opened()
 else if (S.opening === 'curtain') {
   const c = el('div', { id: 'curtain' })
-  c.append(el('div'), el('div'), el('span', { textContent: 'CHẠM ĐỂ MỞ THIỆP' }))
-  c.onclick = () => { c.classList.add('open'); opened(); setTimeout(() => c.remove(), 1600) }
+  c.append(el('div', { className: 'p l' }), el('div', { className: 'p r' }), el('div', { className: 'v' }), el('span', { textContent: 'CHẠM ĐỂ MỞ THIỆP' }))
+  c.onclick = () => { c.classList.add('open'); opened(1700); setTimeout(() => c.remove(), 2100) }
   document.body.append(c)
 } else if (S.opening === 'circle') {
   // the card grows out of a circle centred where the guest tapped, over a cover in the theme colours
@@ -129,7 +136,7 @@ else if (S.opening === 'curtain') {
   c.append(names, dot, el('small', { textContent: 'CHẠM ĐỂ MỞ THIỆP' }))
   c.onclick = ev => {
     const at = `at ${ev.clientX}px ${ev.clientY + scrollY}px`
-    wrap.classList.add('iris'); opened()
+    wrap.classList.add('iris'); opened(1300)
     wrap.animate([{ clipPath: `circle(0px ${at})` }, { clipPath: `circle(150vmax ${at})` }], { duration: 1300, easing: 'cubic-bezier(.6,0,.2,1)' })
       .finished.then(() => { wrap.classList.remove('iris'); c.remove() })
   }
@@ -141,13 +148,12 @@ else if (S.opening === 'curtain') {
   names.style.fontFamily = `'${T.font}', serif`
   const seal = el('div', { className: 'seal', textContent: '囍' }); seal.style.background = accent
   const btn = el('button', { textContent: 'Mở thiệp' }); btn.style.background = accent
-  btn.onclick = () => { e.classList.add('open'); opened(); setTimeout(() => e.remove(), 1000) }
+  btn.onclick = () => { e.classList.add('open'); opened(900); setTimeout(() => e.remove(), 1000) }
   e.append(el('div', { className: 'from', textContent: 'Bạn nhận được một lá thư từ' }), names, el('div', { textContent: 'Gửi ' + GUEST }), seal, btn)
   document.body.append(e)
 }
 
 // --- falling effect
-if (S.vintage) document.body.append(el('div', { id: 'vint' }))
 function startFalling() {
   if (S.falling === 'fireflies') return setInterval(() => {
     if (document.hidden) return
