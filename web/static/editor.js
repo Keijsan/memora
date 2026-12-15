@@ -376,8 +376,9 @@
     effects() {
       const st = doc.settings ||= {}
       return [h('h2', { textContent: 'Hiệu ứng' }), h('p', { className: 'hint', textContent: 'Ấn tượng khi khách mở thiệp, và hiệu ứng rơi trên nền.' }),
-        fieldRow('Hiệu ứng mở thiệp', inSelect(st, 'opening', [['envelope', 'Phong bì & con dấu'], ['curtain', 'Kéo rèm'], ['none', 'Không có']], null, 'none')),
-        fieldRow('Hiệu ứng rơi', inSelect(st, 'falling', [['none', 'Tắt'], ['petals', 'Cánh hoa'], ['hearts', 'Trái tim'], ['snow', 'Tuyết'], ['leaves', 'Lá']])),
+        fieldRow('Hiệu ứng mở thiệp', inSelect(st, 'opening', [['envelope', 'Phong bì & con dấu'], ['curtain', 'Kéo rèm'], ['circle', 'Mở lộ hình tròn'], ['none', 'Không có']], null, 'none')),
+        fieldRow('Hiệu ứng rơi', inSelect(st, 'falling', [['none', 'Tắt'], ['petals', 'Cánh hoa'], ['hearts', 'Trái tim'], ['snow', 'Tuyết'], ['leaves', 'Lá'], ['fireflies', 'Đom đóm lấp lánh']])),
+        inCheck(st, 'vintage', 'Lớp phim cổ điển (hạt nhiễu + tối viền)', false),
         h('h3', { textContent: 'Hiệu ứng từng khối' }),
         h('div', { className: 'note', textContent: 'Chọn một khối trên thiệp → mục “Hoạt ảnh” ở bảng bên phải.' }),
         h('div', { className: 'btns' }, h('button', { className: 'btn', textContent: '▶ Xem cả thiệp', onclick: () => open('/c/' + CARD.slug, '_blank') }))]
@@ -519,10 +520,11 @@
       const e = blockEl(b.id); if (!e || !b.anim.in || b.anim.in === 'none') return
       const sec = e.closest('.sec')
       e.dataset.anim = b.anim.in; e.style.setProperty('--dur', { slow: '1.6s', fast: '.5s' }[b.anim.s] || '1s')
+      if (b.anim.in === 'pop') Card.splitChars(e.firstChild) // redrawn below, so the spans never reach inline editing
       sec.classList.remove('play'); void sec.offsetWidth; sec.classList.add('play')
       setTimeout(() => editing || draw(), 1800) // redrawing would drop an inline edit in progress
     } })
-    return [fieldRow('Hiệu ứng xuất hiện', inSelect(b.anim, 'in', [['none', 'Không'], ['fade', 'Mờ dần'], ['up', 'Trượt lên'], ['down', 'Trượt xuống'], ['left', 'Trượt từ trái'], ['right', 'Trượt từ phải'], ['zoom', 'Phóng to'], ['blur', 'Rõ dần']])),
+    return [fieldRow('Hiệu ứng xuất hiện', inSelect(b.anim, 'in', [['none', 'Không'], ['fade', 'Mờ dần'], ['up', 'Trượt lên'], ['down', 'Trượt xuống'], ['left', 'Trượt từ trái'], ['right', 'Trượt từ phải'], ['zoom', 'Phóng to'], ['blur', 'Rõ dần'], ['pop', 'Chữ nảy từng ký tự'], ['draw', 'Hiện dần như đang viết'], ['stamp', 'Đóng dấu'], ['card', 'Ảnh thu thành thẻ (khung polaroid)']])),
       h('div', { className: 'row' }, fieldRow('Trễ (ms)', inNum(b.anim, 'd', { min: 0, max: 5000, step: 100 })), fieldRow('Tốc độ', inSelect(b.anim, 's', [['slow', 'Chậm'], ['normal', 'Vừa'], ['fast', 'Nhanh']], null, 'normal'))),
       tryBtn, h('p', { className: 'hint', style: 'margin-top:12px', textContent: 'Hiệu ứng chạy khi khách cuộn tới phần chứa khối này.' })]
   }

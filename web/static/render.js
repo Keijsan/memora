@@ -260,14 +260,38 @@
       transform: b.r ? `rotate(${b.r}deg)` : '',
     })
     const a = b.anim?.in
+    if (a === 'card') e.classList.add('polaroid') // the frame is part of the look, so the editor shows it too
     if (a && a !== 'none' && o.mode === 'view') {
       e.dataset.anim = a; e.style.animationDelay = (b.anim.d || 0) + 'ms'
       e.style.setProperty('--dur', { slow: '1.6s', fast: '.5s' }[b.anim.s] || '1s')
     }
     e.append(fn(b, o))
+    if (a === 'pop' && o.mode === 'view') splitChars(e, b.anim.d)
     const link = safeLink(b.link)
     if (link && o.mode === 'view' && b.type !== 'button') { e.classList.add('linked'); e.onclick = () => window.open(link, '_blank', 'noopener') }
     return e
+  }
+
+  // wrap every letter (grapheme, so Vietnamese marks stay on their letter) in a span that pops in one after another;
+  // words stay unbreakable so a line never wraps mid-word
+  function splitChars(root, delay = 0) {
+    const seg = new Intl.Segmenter('vi', { granularity: 'grapheme' })
+    let i = 0
+    const walk = n => [...n.childNodes].forEach(c => {
+      if (c.nodeType !== 3) return walk(c)
+      const f = document.createDocumentFragment()
+      for (const part of c.data.split(/(\s+)/)) {
+        if (!part) continue
+        if (/^\s+$/.test(part)) { f.append(part); continue }
+        const w = h('span', 'w')
+        for (const { segment } of seg.segment(part)) {
+          const ch = h('span', 'ch', segment); ch.style.animationDelay = (+delay || 0) + i++ * 45 + 'ms'; w.append(ch)
+        }
+        f.append(w)
+      }
+      c.replaceWith(f)
+    })
+    walk(root)
   }
 
   function renderSection(sec, i, o) {
@@ -399,6 +423,19 @@
 @keyframes k-right{from{opacity:0;translate:50px 0}}
 @keyframes k-zoom{from{opacity:0;scale:.7}}
 @keyframes k-blur{from{opacity:0;filter:blur(12px)}}
+.blk[data-anim=draw]{--k:k-draw}.blk[data-anim=stamp]{--k:k-stamp}.blk[data-anim=card]{--k:k-card}
+.sec.play .blk[data-anim=draw]{animation-timing-function:cubic-bezier(.5,.1,.5,.9)}
+.sec.play .blk[data-anim=stamp]{animation-timing-function:ease-out}
+@keyframes k-draw{from{clip-path:inset(-50% 100% -50% -50%)}to{clip-path:inset(-50%)}}
+@keyframes k-stamp{0%{opacity:0;scale:2.4;rotate:-14deg}45%{opacity:1;scale:.86;rotate:0deg}62%{scale:1.08}80%{scale:.97}100%{scale:1}}
+@keyframes k-card{from{opacity:0;scale:1.7;rotate:4deg;filter:brightness(1.4)}}
+.polaroid{rotate:-3deg}
+.polaroid>*{background:#fff;padding:8px 8px 30px;box-shadow:0 10px 28px rgba(0,0,0,.28)}
+.blk[data-anim=pop] .w{white-space:nowrap}.blk[data-anim=pop] .ch{display:inline-block}
+.anim .sec:not(.play) .blk[data-anim=pop]{opacity:1}.anim .sec:not(.play) .blk[data-anim=pop] .ch{opacity:0}
+.sec.play .blk[data-anim=pop]{animation:none}
+.sec.play .blk[data-anim=pop] .ch{animation:k-pop calc(var(--dur,1s)*.7) cubic-bezier(.3,1.7,.55,1) both}
+@keyframes k-pop{from{opacity:0;translate:0 .6em;scale:.2}}
 `
     document.head.append(s)
   }
@@ -426,5 +463,5 @@
     } catch { return { error: 'Mất kết nối, thử lại nhé' } }
   }
 
-  window.Card = { W, FONTS: Object.keys(FONTS), render, ctx, fill, safeURL, safeLink, loadFonts, upload }
+  window.Card = { W, FONTS: Object.keys(FONTS), render, ctx, fill, safeURL, safeLink, loadFonts, upload, splitChars }
 })()
