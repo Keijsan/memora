@@ -47,21 +47,5 @@ Thanh toán, thư viện sticker/nhạc, trợ lý AI, Video LED, đơn thiết 
 - Ảnh/nhạc tải lên lưu trong database (bảng `uploads`) — sao lưu database là đủ.
 - Kiểm tra lỗ hổng thư viện trước mỗi lần deploy: `go install golang.org/x/vuln/cmd/govulncheck@latest && govulncheck ./...`
 
-## Deploy lên Vercel + Neon (miễn phí)
-1. **Neon** (neon.tech) → tạo project, region Singapore → *Connection string* → bật **Pooled connection**
-   → copy chuỗi dạng `postgresql://…-pooler….neon.tech/neondb?sslmode=require`.
-2. Kiểm tra trên máy trước: `DATABASE_URL='<chuỗi trên>' go run .` → mở localhost:8080, đăng ký thử.
-   Bảng được tạo tự động lần chạy đầu.
-3. **Vercel**: `npm i -g vercel` → `vercel login` → trong thư mục dự án chạy `vercel` (lần đầu: tạo project, giữ mặc định).
-4. Thêm biến môi trường (Production):
-   ```sh
-   vercel env add DATABASE_URL production     # dán chuỗi Neon
-   vercel env add ADMIN_EMAILS production     # email admin, cách nhau dấu phẩy
-   vercel env add TRUST_PROXY production      # nhập 1
-   ```
-5. `vercel --prod` → mở link `*.vercel.app`, đăng ký tài khoản bằng email admin ở bước 4.
-
-Giới hạn bản miễn phí: Neon 0.5 GB (cả ảnh) · request tối đa 4.5 MB (trình duyệt tự nén ảnh, MP3 ≤ 4 MB)
-· Neon ngủ khi không dùng nên lần mở đầu chậm 1–2 giây.
-
-Tài khoản thử trên máy local: xem `local-accounts.md` (không đưa lên Git).
+## Deploy
+Xem [DEPLOY.md](DEPLOY.md) — Vercel + Neon, deploy bằng `git push`.
