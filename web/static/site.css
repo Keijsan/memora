@@ -92,6 +92,14 @@ section{padding:80px 0}
 .ph-deco .ring{width:46px;height:46px;border:1.5px solid;border-radius:50%;display:grid;place-items:center;font:28px 'Pinyon Script',cursive;background:repeating-conic-gradient(from 0deg,rgba(201,164,92,.35) 0 1deg,transparent 1deg 15deg)}
 .ph-deco img{width:62%;aspect-ratio:3/4;border-radius:999px 999px 0 0;outline:1px solid;outline-offset:3px;margin-top:4px}
 .ph-deco i{font-family:'Pinyon Script',cursive!important;font-size:19px;white-space:nowrap;margin-top:8px}
+.ph-son i{font-size:24px;line-height:1.15!important;margin-top:8px}
+.ph-son .seal-x{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:34px;margin-top:10px}
+.ph-cinema{background-image:linear-gradient(transparent 35%,#0b0b0c 80%),url(/static/tpl/couple.svg)!important;background-size:cover!important;justify-content:flex-end!important;padding-bottom:22px!important}
+.ph-cinema b{font:600 10px Montserrat,sans-serif;letter-spacing:.3em}.ph-cinema small{font-size:8px}
+.ph-boarding .pass{background:#fff;color:#1d3557;border-radius:8px;width:100%;overflow:hidden;margin-top:10px;display:flex;flex-direction:column;align-items:center;padding-bottom:10px}
+.ph-boarding .pass em{display:block;width:100%;color:#fff;font:600 9px sans-serif;font-style:normal;padding:6px 0;letter-spacing:.15em}
+.ph-boarding .pass b{font:600 18px Montserrat,sans-serif;margin:16px 0;letter-spacing:.05em}
+.ph-boarding .bars{width:80%;height:28px;background:repeating-linear-gradient(90deg,#1d3557 0 2px,transparent 2px 4px,#1d3557 4px 5px,transparent 5px 8px)}
 .tpl .label{display:block;margin-top:12px;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .badge{position:absolute;top:10px;right:10px;font-size:9px;background:var(--gold);color:#fff;border-radius:999px;padding:2px 7px;z-index:1;letter-spacing:.1em}
 

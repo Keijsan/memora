@@ -73,6 +73,9 @@ var templates = []Template{
 	{ID: "noir-editorial", Name: "Đen Trắng Thanh Lịch", Category: "wedding", Tier: "basic", Bg: "#ffffff", Fg: "#1c1c1c", Accent: "#1c1c1c", CoverBg: "#f2f2f0", CoverFg: "#1c1c1c", CoverAccent: "#8a8a86", Font: "Playfair Display", Cover: "editorial"},
 	// hand-designed premium: every section has its own layout (decoDoc)
 	{ID: "emerald-deco", Name: "Ngọc Lục Bảo Deco", Category: "wedding", Tier: "premium", Bg: "#f7f1e5", Fg: "#1c3a33", Accent: "#a07a36", CoverBg: "#0e2a24", CoverFg: "#efe0bf", CoverAccent: "#c9a45c", Font: "Cormorant Garamond", Cover: "deco"},
+	{ID: "son-hy", Name: "Hỷ Sắc Son", Category: "wedding", Tier: "premium", Bg: "#fbf3e4", Fg: "#4a1210", Accent: "#9e1b1b", CoverBg: "#9e1b1b", CoverFg: "#fbf3e4", CoverAccent: "#d9b26a", Font: "Charm", Cover: "son"},
+	{ID: "cinema-love", Name: "Rạp Chiếu Tình Yêu", Category: "wedding", Tier: "premium", Bg: "#0b0b0c", Fg: "#f2efe8", Accent: "#e0b354", CoverBg: "#0b0b0c", CoverFg: "#f2efe8", CoverAccent: "#e0b354", Font: "Playfair Display", Cover: "cinema"},
+	{ID: "boarding-love", Name: "Chuyến Bay Hạnh Phúc", Category: "wedding", Tier: "premium", Bg: "#eaf2f7", Fg: "#1d3557", Accent: "#e76f51", CoverBg: "#1d3557", CoverFg: "#ffffff", CoverAccent: "#e76f51", Font: "Dancing Script", Cover: "boarding"},
 	{ID: "candy", Name: "Candy Birthday", Category: "birthday", Tier: "free", Bg: "#fff2f7", Fg: "#4a2340", Accent: "#e5679b", CoverBg: "#ffd6e6", CoverFg: "#4a2340", Font: "Quicksand"},
 }
 
@@ -264,9 +267,12 @@ func buildDoc(t Template) M {
 				text(20, 330, 350, "{{groom}} & {{bride}}", 28, M{"font": t.Font, "color": ca})),
 		},
 	}
-	if t.Cover == "deco" {
-		d["sections"] = decoSections(t, text, box, sec, photo)
-		d["settings"].(M)["falling"] = "fireflies"
+	if design, ok := designs[t.Cover]; ok {
+		k := kit{text, box, sec, photo}
+		d["sections"] = design.sections(t, k)
+		for key, v := range design.settings {
+			d["settings"].(M)[key] = v
+		}
 	}
 	return d
 }
@@ -283,9 +289,8 @@ var reviews = []Review{
 
 // decoSections is the hand-designed Art Deco premium layout: emerald + gold, double gold frames,
 // a sunburst behind a monogram ring, arch photos in gold outlines. Coordinates are on the 390px canvas.
-func decoSections(t Template, text func(x, y, w int, s string, size int, extra M) M,
-	box func(typ string, x, y, w, h int, extra M) M, sec func(name string, h int, bg string, blocks ...M) M,
-	photo func(x, y, w, h int, extra M) M) []any {
+func decoSections(t Template, k kit) []any {
+	text, box, sec, photo := k.text, k.box, k.sec, k.photo
 	E, G, GL, IV, A := t.CoverBg, t.CoverAccent, t.CoverFg, t.Bg, t.Accent // emerald, gold, light gold, ivory, dark gold (on ivory)
 	const script, serif = "Pinyon Script", "Cormorant Garamond"
 	in := func(kind string, d int) M { return M{"in": kind, "d": d} }

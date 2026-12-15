@@ -7,7 +7,7 @@
 <meta name="description" content="Tạo thiệp mời online: tùy chỉnh dễ dàng, gửi link riêng cho từng khách, nhận RSVP, lời chúc và mừng cưới QR.">
 <meta name="theme-color" content="#5C1A21">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=League+Spartan:wght@400;500;600;700&family=Playfair+Display:ital@0;1&family=Quicksand:wght@500;700&family=Great+Vibes&family=Pinyon+Script&family=Dancing+Script&family=Lora:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=League+Spartan:wght@400;500;600;700&family=Playfair+Display:ital@0;1&family=Quicksand:wght@500;700&family=Great+Vibes&family=Pinyon+Script&family=Dancing+Script&family=Lora:ital@0;1&family=Charm&family=Montserrat:wght@600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/static/site.css">
 </head>
 <body>
@@ -63,6 +63,9 @@
   {{else if eq .Cover "photo"}}<i style="color:{{$ca}};font-family:{{css .Font}}">Love<br>Begins</i><small>Gia Huy &amp; Minh Anh</small>
   {{else if eq .Cover "polaroid"}}<i style="font-family:{{css .Font}}">We got married</i><img src="/static/tpl/couple.svg" alt=""><span class="seal" style="background:{{$ca}}">♥</span><i style="font-family:{{css .Font}};font-size:17px;white-space:nowrap;margin-top:10px">Gia Huy &amp; Minh Anh</i>
   {{else if eq .Cover "deco"}}<small style="color:{{$ca}}">The wedding of</small><span class="ring" style="border-color:{{$ca}}">&amp;</span><img src="/static/tpl/couple.svg" alt="" style="outline-color:{{$ca}}"><i>Gia Huy &amp; Minh Anh</i>
+  {{else if eq .Cover "son"}}<small style="color:{{$ca}}">Lễ thành hôn</small><span class="seal-x" style="background:{{$ca}};color:{{.CoverBg}}">囍</span><i style="font-family:Charm,cursive">Gia Huy<br>&amp;<br>Minh Anh</i>
+  {{else if eq .Cover "cinema"}}<small>Starring</small><i style="font-family:'Playfair Display',serif;font-style:italic;font-size:30px">Forever</i><b style="color:{{$ca}}">STARTS NOW</b><small>Gia Huy · Minh Anh</small>
+  {{else if eq .Cover "boarding"}}<small>Boarding pass</small><span class="pass"><em style="background:{{$ca}}">♥ 1403</em><b>ANH <span style="color:{{$ca}}">✈</span> EM</b><span class="bars"></span></span>
   {{else}}<b style="font-family:{{css .Font}}">WELCOME TO<br><span>OUR WEDDING</span></b><img src="/static/tpl/couple.svg" alt=""><i style="font-family:{{css .Font}}">Gia Huy &amp; Minh Anh</i>{{end}}
 </div>{{end}}
 
