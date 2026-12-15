@@ -490,7 +490,7 @@
         fieldRow('Màu chữ', inColor(b, 'color', '#333333')), fieldRow('Căn lề', align),
         h('div', { className: 'row' }, fieldRow('Giãn chữ', inNum(b, 'ls', { min: -5, max: 30, step: .5 })), fieldRow('Giãn dòng', inNum(b, 'lh', { min: .8, max: 3, step: .1, def: 1.35 }))),
         inCheck(b, 'italic', 'Nghiêng'), inCheck(b, 'upper', 'VIẾT HOA'), inCheck(b, 'shadow', 'Đổ bóng chữ')],
-      image: () => [fieldRow('Cách hiển thị', inSelect(b, 'fit', [['cover', 'Cắt vừa khung'], ['contain', 'Hiện đủ ảnh']])), fieldRow('Bo góc', inNum(b, 'radius', { min: 0, max: 400 }))],
+      image: () => [fieldRow('Cách hiển thị', inSelect(b, 'fit', [['cover', 'Cắt vừa khung'], ['contain', 'Hiện đủ ảnh']])), fieldRow('Bo góc', inNum(b, 'radius', { min: 0, max: 400 })), inCheck(b, 'arch', 'Khung vòm (bo tròn phía trên)')],
       shape: () => [fieldRow('Hình', inSelect(b, 'shape', [['rect', 'Chữ nhật'], ['circle', 'Tròn']])),
         fieldRow('Màu nền', h('div', { className: 'row' }, inColor(b, 'fill', '#cccccc'), h('button', { className: 'btn', textContent: 'Trong suốt', onclick: () => edit(() => b.fill = 'transparent') }))),
         fieldRow('Bo góc', inNum(b, 'radius', { min: 0, max: 400 })),

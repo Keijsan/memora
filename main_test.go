@@ -393,3 +393,22 @@ func TestUpload(t *testing.T) {
 		t.Fatalf("missing upload: %d", r.StatusCode)
 	}
 }
+
+// every template builds a valid document whose pictures are served
+func TestTemplates(t *testing.T) {
+	_, srv := setup(t)
+	for _, tp := range templates {
+		doc, _ := json.Marshal(buildDoc(tp))
+		n, _, ok := inspectDoc(doc)
+		if !ok || n > findPlan(tp.Tier).Images {
+			t.Fatalf("%s: ok=%v images=%d", tp.ID, ok, n)
+		}
+		if tp.Cover != "" && !bytes.Contains(doc, []byte(tplPhoto)) {
+			t.Fatalf("%s: cover %q has no photo", tp.ID, tp.Cover)
+		}
+	}
+	res, err := http.Get(srv.URL + tplPhoto)
+	if err != nil || res.StatusCode != 200 || res.Header.Get("Content-Type") != "image/svg+xml" {
+		t.Fatalf("placeholder photo: %v %v", err, res)
+	}
+}

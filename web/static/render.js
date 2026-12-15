@@ -17,7 +17,7 @@
   function safeURL(u) {
     if (typeof u !== 'string') return ''
     u = u.trim()
-    if (/^\/uploads\/[\w.-]+$/.test(u)) return u
+    if (/^\/(uploads|static\/tpl)\/[\w.-]+$/.test(u)) return u // own uploads + template placeholder art
     try { const x = new URL(u); if (x.protocol === 'https:' || x.protocol === 'http:') return x.href } catch {}
     return ''
   }
@@ -82,7 +82,7 @@
     const src = safeURL(b.src)
     if (!src) return o.mode === 'view' ? h('div') : h('div', 'ph', '🖼  Ảnh')
     const e = h('img'); e.src = src; e.alt = ''; e.draggable = false
-    Object.assign(e.style, { objectFit: b.fit || 'cover', borderRadius: (b.radius || 0) + 'px' })
+    Object.assign(e.style, { objectFit: b.fit || 'cover', borderRadius: b.arch ? `${(b.w || 100) / 2}px ${(b.w || 100) / 2}px 0 0` : (b.radius || 0) + 'px' })
     return e
   }
 

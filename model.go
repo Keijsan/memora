@@ -46,7 +46,11 @@ type Template struct {
 	CoverBg, CoverFg         string
 	CoverAccent              string // accent on cover sections; defaults to Accent
 	Font, Font2              string // headings, body
+	Cover                    string // cover layout: "" (names), arch, photo, polaroid, editorial
 }
+
+// placeholder photo shipped with the photo-led templates; the couple swaps in their own
+const tplPhoto = "/static/tpl/couple.svg"
 
 // ponytail: templates are theme presets turned into documents by buildDoc; move to DB + an admin editor when designers need to ship them without deploys.
 var templates = []Template{
@@ -56,6 +60,17 @@ var templates = []Template{
 	{ID: "sage", Name: "Garden Sage", Category: "wedding", Tier: "basic", Bg: "#f3f5ef", Fg: "#2d3a2e", Accent: "#6f8f63", CoverBg: "#dce5d2", CoverFg: "#2d3a2e", Font: "Cormorant Garamond"},
 	{ID: "blush", Name: "Blush Script", Category: "wedding", Tier: "premium", Bg: "#fff6f7", Fg: "#4a2a33", Accent: "#c96f84", CoverBg: "#f5dde2", CoverFg: "#4a2a33", Font: "Great Vibes"},
 	{ID: "night", Name: "Midnight Gold", Category: "wedding", Tier: "premium", Bg: "#15171f", Fg: "#ece6d6", Accent: "#d4af6a", CoverBg: "#0c0d13", CoverFg: "#ece6d6", Font: "Playfair Display"},
+	// photo-led layouts (Basic)
+	{ID: "ruby-arch", Name: "Vòm Đỏ Rượu", Category: "wedding", Tier: "basic", Bg: "#fbf4ef", Fg: "#4a1a20", Accent: "#8c1d2a", CoverBg: "#7a1622", CoverFg: "#fbeee4", CoverAccent: "#e9c58a", Font: "Playfair Display", Cover: "arch"},
+	{ID: "pearl-arch", Name: "Vòm Ngọc Trai", Category: "wedding", Tier: "basic", Bg: "#faf8f6", Fg: "#3a3335", Accent: "#9c2f3c", CoverBg: "#f1ece8", CoverFg: "#3a3335", Font: "Cormorant Garamond", Cover: "arch"},
+	{ID: "olive-arch", Name: "Vòm Ô Liu", Category: "wedding", Tier: "basic", Bg: "#f5f4ee", Fg: "#2f3527", Accent: "#5f6f45", CoverBg: "#46523a", CoverFg: "#f1efe4", CoverAccent: "#e3d3a6", Font: "Lora", Cover: "arch"},
+	{ID: "golden-hour", Name: "Hoàng Hôn Vàng", Category: "wedding", Tier: "basic", Bg: "#15130f", Fg: "#efe6d4", Accent: "#d8b16a", CoverBg: "#0e0c0a", CoverFg: "#f6eedf", Font: "Great Vibes", Cover: "photo"},
+	{ID: "sea-breeze", Name: "Gió Biển", Category: "wedding", Tier: "basic", Bg: "#f2f6f9", Fg: "#21384a", Accent: "#4f7fa6", CoverBg: "#21384a", CoverFg: "#ffffff", CoverAccent: "#ffffff", Font: "Great Vibes", Cover: "photo"},
+	{ID: "rose-film", Name: "Thước Phim Hồng", Category: "wedding", Tier: "basic", Bg: "#fff7f4", Fg: "#4b2a2e", Accent: "#b0546a", CoverBg: "#3b2226", CoverFg: "#fff3ef", CoverAccent: "#f4c6cf", Font: "Pinyon Script", Cover: "photo"},
+	{ID: "forest-letter", Name: "Thư Xanh Rêu", Category: "wedding", Tier: "basic", Bg: "#f4f3ec", Fg: "#2c3a2e", Accent: "#3f5e45", CoverBg: "#2f4a35", CoverFg: "#f3efe2", CoverAccent: "#b8443a", Font: "Great Vibes", Cover: "polaroid"},
+	{ID: "rose-letter", Name: "Thư Hồng Phấn", Category: "wedding", Tier: "basic", Bg: "#fff7f5", Fg: "#4b2a2e", Accent: "#a33b4a", CoverBg: "#f6e3e0", CoverFg: "#4b2a2e", CoverAccent: "#8c1d2a", Font: "Dancing Script", Cover: "polaroid"},
+	{ID: "linen-editorial", Name: "Tạp Chí Vải Lanh", Category: "wedding", Tier: "basic", Bg: "#f6f1ea", Fg: "#3b332c", Accent: "#9a7b5b", CoverBg: "#ece4d8", CoverFg: "#3b332c", Font: "Cormorant Garamond", Cover: "editorial"},
+	{ID: "noir-editorial", Name: "Đen Trắng Thanh Lịch", Category: "wedding", Tier: "basic", Bg: "#ffffff", Fg: "#1c1c1c", Accent: "#1c1c1c", CoverBg: "#f2f2f0", CoverFg: "#1c1c1c", CoverAccent: "#8a8a86", Font: "Playfair Display", Cover: "editorial"},
 	{ID: "candy", Name: "Candy Birthday", Category: "birthday", Tier: "free", Bg: "#fff2f7", Fg: "#4a2340", Accent: "#e5679b", CoverBg: "#ffd6e6", CoverFg: "#4a2340", Font: "Quicksand"},
 }
 
@@ -126,6 +141,71 @@ func buildDoc(t Template) M {
 	if t.Category == "birthday" {
 		opening = "none"
 	}
+	if t.Cover == "photo" {
+		opening = "circle"
+	}
+	photo := func(x, y, w, h int, extra M) M {
+		m := M{"src": tplPhoto, "fit": "cover"}
+		for k, v := range extra {
+			m[k] = v
+		}
+		return box("image", x, y, w, h, m)
+	}
+	script := t.Font // the template's display face; photo-led layouts pair it with a serif for caps
+	caps := "Playfair Display"
+	if t.Font == "Cormorant Garamond" || t.Font == "Lora" {
+		caps = t.Font
+	}
+	cover := sec("Bìa thiệp", 740, t.CoverBg,
+		text(20, 110, 350, "SAVE THE DATE", 13, M{"color": ca, "ls": 6, "weight": 600}),
+		big(230, "{{groom}}"),
+		text(20, 318, 350, "&", 40, M{"font": t.Font, "color": ca, "anim": M{"in": "fade", "d": 500}}),
+		big(370, "{{bride}}"),
+		box("shape", 155, 480, 80, 1, M{"shape": "rect", "fill": ca}),
+		text(20, 500, 350, "{{date}}", 18, M{"color": t.CoverFg, "ls": 4, "anim": M{"in": "up", "d": 600}}),
+		text(20, 610, 350, "Trân trọng kính mời\n{{guestName}}", 16, M{"color": t.CoverFg, "lh": 1.8, "anim": M{"in": "up", "d": 800}}))
+	switch t.Cover {
+	case "arch": // photo in an arch, a vertical script line, details in a side column, big WEDDING caps
+		cover = sec("Bìa thiệp", 740, t.CoverBg,
+			text(20, 34, 350, "SAVE THE DATE", 14, M{"color": t.CoverFg, "ls": 6, "weight": 600, "anim": M{"in": "fade", "d": 0}}),
+			photo(52, 80, 220, 330, M{"arch": true, "anim": M{"in": "zoom", "d": 100, "s": "slow"}}),
+			text(-88, 228, 220, "I love you", 30, M{"font": "Great Vibes", "color": ca, "r": -90, "anim": M{"in": "draw", "d": 700, "s": "slow"}}),
+			text(282, 150, 100, "THƯ MỜI\nTIỆC CƯỚI", 12, M{"color": ca, "weight": 600, "ls": 2, "lh": 1.5, "anim": M{"in": "left", "d": 400}}),
+			text(282, 215, 100, "{{weekday}}\n{{time}}\n{{dateDot}}", 13, M{"color": t.CoverFg, "lh": 1.8, "anim": M{"in": "left", "d": 600}}),
+			box("shape", 312, 302, 40, 1, M{"shape": "rect", "fill": ca}),
+			text(282, 318, 100, "LỄ THÀNH HÔN", 11, M{"color": ca, "weight": 600, "ls": 1, "anim": M{"in": "left", "d": 800}}),
+			text(10, 440, 370, "WEDDING", 58, M{"font": caps, "color": t.CoverFg, "ls": 8, "anim": M{"in": "pop", "d": 300}}),
+			text(20, 530, 350, "{{groom}}  ·  {{bride}}", 34, M{"font": "Great Vibes", "color": ca, "anim": M{"in": "up", "d": 900}}),
+			text(20, 625, 350, "Trân trọng kính mời\n{{guestName}}", 15, M{"color": t.CoverFg, "lh": 1.8, "anim": M{"in": "up", "d": 1100}}))
+	case "photo": // full-bleed photo, dimmed, with a big three-line script title
+		cover = sec("Bìa thiệp", 740, t.CoverBg,
+			photo(0, 0, 390, 740, M{"anim": M{"in": "blur", "d": 0, "s": "slow"}}),
+			box("shape", 0, 0, 390, 740, M{"shape": "rect", "fill": "#000000", "o": 0.28, "z": 2}),
+			text(20, 60, 350, "SAVE THE DATE", 13, M{"color": t.CoverFg, "ls": 6, "weight": 600, "z": 3}),
+			text(30, 330, 330, "Our", 48, M{"font": script, "color": ca, "align": "left", "z": 3, "anim": M{"in": "pop", "d": 400}}),
+			text(30, 385, 330, "Love", 104, M{"font": script, "color": ca, "z": 3, "lh": 1, "anim": M{"in": "pop", "d": 700}}),
+			text(30, 495, 330, "Begins", 72, M{"font": script, "color": ca, "align": "right", "z": 3, "lh": 1, "anim": M{"in": "pop", "d": 1000}}),
+			text(20, 625, 350, "{{groom}} & {{bride}}", 16, M{"color": t.CoverFg, "ls": 4, "upper": true, "weight": 600, "z": 3, "anim": M{"in": "up", "d": 1300}}),
+			text(20, 660, 350, "{{dateDot}}", 15, M{"color": t.CoverFg, "ls": 4, "z": 3, "anim": M{"in": "up", "d": 1450}}))
+	case "polaroid": // script headline, a tilted framed photo stamped with a wax seal
+		cover = sec("Bìa thiệp", 740, t.CoverBg,
+			text(20, 50, 350, "We got married", 48, M{"font": script, "color": t.CoverFg, "anim": M{"in": "pop", "d": 0}}),
+			photo(70, 150, 250, 300, M{"anim": M{"in": "card", "d": 400}}),
+			box("shape", 165, 418, 60, 60, M{"shape": "circle", "fill": ca, "z": 3, "anim": M{"in": "stamp", "d": 1100}}),
+			text(165, 432, 60, "♥", 22, M{"color": "#ffffff", "z": 4, "anim": M{"in": "stamp", "d": 1100}}),
+			text(20, 520, 350, "{{groom}} & {{bride}}", 36, M{"font": script, "color": t.CoverFg, "anim": M{"in": "up", "d": 1300}}),
+			text(20, 590, 350, "{{weekday}} · {{dateDot}}", 15, M{"color": t.CoverFg, "ls": 3, "anim": M{"in": "up", "d": 1450}}),
+			text(20, 650, 350, "Trân trọng kính mời {{guestName}}", 14, M{"color": t.CoverFg, "anim": M{"in": "fade", "d": 1600}}))
+	case "editorial": // magazine cover: left-set caps, wide photo, right-set caps
+		cover = sec("Bìa thiệp", 740, t.CoverBg,
+			text(28, 40, 300, "WELCOME\nTO", 30, M{"font": caps, "color": t.CoverFg, "align": "left", "ls": 6, "lh": 1.25, "anim": M{"in": "left", "d": 0}}),
+			text(150, 128, 212, "OUR WEDDING", 22, M{"font": caps, "color": t.CoverFg, "align": "right", "ls": 5, "anim": M{"in": "right", "d": 300}}),
+			text(28, 170, 334, "Chúng mình kết hôn rồi", 14, M{"color": ca, "align": "right", "italic": true, "anim": M{"in": "fade", "d": 500}}),
+			photo(28, 210, 334, 360, M{"anim": M{"in": "up", "d": 200, "s": "slow"}}),
+			text(28, 595, 334, "{{groom}} & {{bride}}", 30, M{"font": caps, "color": t.CoverFg, "align": "left", "italic": true, "anim": M{"in": "draw", "d": 800}}),
+			box("shape", 28, 648, 60, 1, M{"shape": "rect", "fill": ca}),
+			text(28, 662, 334, "{{weekday}}, {{dateDot}} · {{time}}", 13, M{"color": t.CoverFg, "align": "left", "ls": 2, "anim": M{"in": "fade", "d": 1000}}))
+	}
 
 	return M{
 		"v": 1,
@@ -137,14 +217,7 @@ func buildDoc(t Template) M {
 		"share":    M{"title": "", "desc": "Trân trọng kính mời bạn đến chung vui cùng chúng tôi.", "image": ""},
 		"banks":    []any{},
 		"sections": []any{
-			sec("Bìa thiệp", 740, t.CoverBg,
-				text(20, 110, 350, "SAVE THE DATE", 13, M{"color": ca, "ls": 6, "weight": 600}),
-				big(230, "{{groom}}"),
-				text(20, 318, 350, "&", 40, M{"font": t.Font, "color": ca, "anim": M{"in": "fade", "d": 500}}),
-				big(370, "{{bride}}"),
-				box("shape", 155, 480, 80, 1, M{"shape": "rect", "fill": ca}),
-				text(20, 500, 350, "{{date}}", 18, M{"color": t.CoverFg, "ls": 4, "anim": M{"in": "up", "d": 600}}),
-				text(20, 610, 350, "Trân trọng kính mời\n{{guestName}}", 16, M{"color": t.CoverFg, "lh": 1.8, "anim": M{"in": "up", "d": 800}})),
+			cover,
 			sec("Thư mời", 560, t.Bg,
 				head(70, "Thư mời"),
 				text(30, 160, 330, "Trân trọng kính mời {{guestName}}\nđến dự lễ thành hôn của chúng mình", 16, M{"lh": 1.8}),

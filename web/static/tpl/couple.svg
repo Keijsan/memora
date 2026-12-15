@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9cfc4"/><stop offset=".62" stop-color="#b9aa9b"/><stop offset="1" stop-color="#8f8072"/></linearGradient>
+<radialGradient id="sun" cx=".5" cy=".38" r=".5"><stop offset="0" stop-color="#fff8ec" stop-opacity=".95"/><stop offset="1" stop-color="#fff8ec" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="600" height="800" fill="url(#sky)"/>
+<circle cx="300" cy="300" r="300" fill="url(#sun)"/>
+<g fill="#4a3f38" opacity=".55">
+<circle cx="262" cy="352" r="26"/>
+<path d="M226 392q36-14 72 0l10 190h-24l-8 150h-18l-6-150h-6l-6 150h-18l-8-150h-24z"/>
+<circle cx="338" cy="360" r="23"/>
+<path d="M318 396q22-10 42 0l6 70q60 150 82 266h-218q22-116 82-266z"/>
+<path d="M300 470q8-14 22-6t-4 24q-12 8-18-18z" opacity=".8"/>
+</g>
+<rect x="24" y="24" width="552" height="752" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"/>
+<text x="300" y="770" fill="#fff" fill-opacity=".8" font-family="system-ui,sans-serif" font-size="18" letter-spacing="4" text-anchor="middle">ẢNH CƯỚI CỦA BẠN</text>
+</svg>
