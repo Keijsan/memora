@@ -1,0 +1,66 @@
+{{define "app"}}<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{block "title" .}}Bảng điều khiển{{end}} — {{brand}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=League+Spartan:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/site.css">
+<link rel="stylesheet" href="/static/app.css">
+<script src="/static/render.js"></script>
+<script>
+// shared helpers for dashboard pages
+// api: JSON request; the button that was clicked stays disabled until it finishes (no double submits)
+async function api(method, url, body) {
+  const btn = window.event?.target?.closest?.('button')
+  if (btn) btn.disabled = true
+  try {
+    const r = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined })
+    const j = r.status === 204 ? {} : await r.json().catch(() => ({}))
+    if (!r.ok) { alert(j.error || 'Có lỗi xảy ra'); throw new Error(j.error) }
+    return j
+  } catch (e) { if (e instanceof TypeError) alert('Mất kết nối, thử lại nhé'); throw e } finally { if (btn) btn.disabled = false }
+}
+function copyText(t, btn) { navigator.clipboard.writeText(t); if (btn) { const o = btn.textContent; btn.textContent = 'Đã copy ✓'; setTimeout(() => btn.textContent = o, 1200) } }
+// render the cover section of a card document into el, scaled to el's width
+function thumb(el, doc) { const box = document.createElement('div'); el.prepend(box); Card.render(box, doc, { mode: 'thumb', only: 0 }); box.style.zoom = el.clientWidth / Card.W }
+</script>
+</head>
+<body class="app">
+<aside class="side">
+  <a href="/" class="logo"><span class="mark">♡</span>{{brand}}</a>
+  <div class="grp">Home</div>
+  <a class="nav-i {{if eq .Path "/dashboard"}}on{{end}}" href="/dashboard">⌂ Tổng quan</a>
+  <a class="nav-i {{if eq .Path "/dashboard/plan"}}on{{end}}" href="/dashboard/plan">♛ Gói dịch vụ của tôi</a>
+  <a class="nav-i {{if eq .Path "/dashboard/create"}}on{{end}}" href="/dashboard/create">✎ Mẫu thiết kế sẵn</a>
+  <div class="grp">Thiết kế của tôi</div>
+  <a class="nav-i {{if prefix .Path "/dashboard/invitations"}}on{{end}}" href="/dashboard/invitations">✉ Thiệp online</a>
+  <div class="grp">Lời chúc &amp; tham dự</div>
+  <a class="nav-i {{if eq .Path "/dashboard/wishes"}}on{{end}}" href="/dashboard/wishes">💬 Lời chúc</a>
+  <a class="nav-i {{if eq .Path "/dashboard/rsvps"}}on{{end}}" href="/dashboard/rsvps">✓ Xác nhận tham dự</a>
+  <div class="grp">Tài khoản</div>
+  <a class="nav-i {{if eq .Path "/dashboard/account"}}on{{end}}" href="/dashboard/account">☺ Thông tin cá nhân</a>
+  <a class="nav-i {{if eq .Path "/dashboard/feedback"}}on{{end}}" href="/dashboard/feedback">✉ Đóng góp ý kiến</a>
+  {{if .IsAdmin}}<a class="nav-i {{if eq .Path "/admin"}}on{{end}}" href="/admin">⚑ Quản trị tài khoản</a>{{end}}
+  <div class="bottom"><form method="post" action="/logout"><button class="link">⇥ Đăng xuất</button></form></div>
+</aside>
+<div class="main">
+  <header class="topbar">
+    <b>{{template "title" .}}</b>
+    <span class="who">Gói <span class="chip">{{.Plan.Name}}</span> {{.User.Name}} <span class="avatar">{{initial .User.Name}}</span></span>
+  </header>
+  <div class="content">{{template "content" .}}</div>
+</div>
+
+</body>
+</html>{{end}}
+
+{{define "wishlist"}}
+<table><tr><th>Từ</th><th>Lời chúc</th><th>Lúc</th><th>Hiển thị</th><th></th></tr>
+{{range .}}<tr><td><b>{{.Name}}</b>{{with .Card}}<br><small style="color:var(--mute)">{{.}}</small>{{end}}</td><td>{{.Message}}</td><td>{{.CreatedAt.Format "02/01 15:04"}}</td>
+<td><label class="chk" style="margin:0"><input type="checkbox" {{if not .Hidden}}checked{{end}} onchange="api('PATCH', '/api/wishes/{{.ID}}', {hidden: !this.checked}).catch(() => this.checked = !this.checked)"> hiện</label></td>
+<td><button class="link" onclick="if (confirm('Xoá lời chúc này?')) api('DELETE', '/api/wishes/{{.ID}}').then(() => this.closest('tr').remove())">Xoá</button></td></tr>
+{{else}}<tr><td colspan="5" style="color:var(--mute)">Chưa có lời chúc nào.</td></tr>{{end}}</table>
+{{end}}
+

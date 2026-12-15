@@ -1,0 +1,13 @@
+{{define "title"}}Xác nhận tham dự{{end}}
+{{define "content"}}
+<h1>Xác nhận tham dự</h1>
+<p class="lead">Phản hồi RSVP từ khách mời</p>
+<div class="tiles">
+  <div class="tile-s"><small>Sẽ tham dự</small><b>{{.Yes}}</b></div>
+  <div class="tile-s"><small>Tổng khách</small><b>{{.People}}</b></div>
+  <div class="tile-s"><small>Không thể đến</small><b>{{.No}}</b></div>
+</div>
+<table><tr><th>Tên</th><th>Thiệp</th><th>Tham dự</th><th>Số người</th><th>Lời nhắn</th><th>Lúc</th></tr>
+{{range .RSVPs}}<tr><td>{{.Name}}</td><td><small>{{.Card}}</small></td><td>{{if .Attending}}<span class="chip ok">Có</span>{{else}}<span class="chip">Không</span>{{end}}</td><td>{{.People}}</td><td>{{.Message}}</td><td>{{.CreatedAt.Format "02/01 15:04"}}</td></tr>
+{{else}}<tr><td colspan="6" style="color:var(--mute)">Chưa có phản hồi nào.</td></tr>{{end}}</table>
+{{end}}

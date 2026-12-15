@@ -1,0 +1,188 @@
+{{define "title"}}Thiệp online{{end}}
+{{define "content"}}
+<a class="under" href="/dashboard/invitations">← Thiệp của tôi</a>
+<div class="head-row" style="margin-top:14px">
+  <div>
+    <h1>{{.Card.Title}}</h1>
+    <p class="lead">{{if .Card.Expired}}<span class="chip bad">Hết hạn</span>{{else if .Card.Published}}<span class="chip ok">Đã xuất bản</span>{{else}}<span class="chip">Bản nháp</span>{{end}}
+    Mọi việc sau khi dựng xong thiệp: gửi link, mã QR mừng cưới, khách mời.</p>
+  </div>
+  <a class="btn" href="/editor/{{.Card.ID}}">✎ Sửa thiết kế</a>
+</div>
+<nav class="tabs-line">
+  <a href="?tab=overview" class="{{if eq .Tab "overview"}}on{{end}}">Tổng quan</a>
+  <a href="?tab=send" class="{{if eq .Tab "send"}}on{{end}}">Gửi thiệp</a>
+  <a href="?tab=qr" class="{{if eq .Tab "qr"}}on{{end}}">Mừng cưới QR</a>
+  <a href="?tab=rsvp" class="{{if eq .Tab "rsvp"}}on{{end}}">Khách tham dự</a>
+  <a href="?tab=wishes" class="{{if eq .Tab "wishes"}}on{{end}}">Lời chúc</a>
+  <a href="?tab=settings" class="{{if eq .Tab "settings"}}on{{end}}">Cài đặt</a>
+</nav>
+
+{{if eq .Tab "overview"}}
+<div class="panel">
+  <div class="head-row"><div><h3>Hoàn thiện thiệp</h3><small style="color:var(--mute)">Vài bước nhỏ để thiệp sẵn sàng tới tay khách mời.</small></div><b id="steps-done"></b></div>
+  <div class="step"><span class="ic {{if .Card.Live}}done{{end}}">🚀</span><div class="tx"><b>Xuất bản thiệp</b><small>Khách chỉ mở được thiệp sau khi bạn xuất bản.</small></div>
+    {{if .Card.Live}}<span class="chip ok">Xong</span>{{else}}<button class="btn sm" onclick="publish()">Xuất bản</button>{{end}}</div>
+  <div class="step"><span class="ic" id="ic-qr">🎁</span><div class="tx"><b>Mã QR mừng cưới</b><small>Nhập tài khoản ngân hàng để khách quét mã gửi tiền mừng.</small></div><a class="btn sm" href="?tab=qr">Cài mã QR →</a></div>
+  <div class="step"><span class="ic" id="ic-share">🖼</span><div class="tx"><b>Ảnh &amp; lời khi gửi link</b><small>Chọn tấm ảnh và câu chữ hiện ra khi dán link vào Zalo, Messenger.</small></div><a class="btn sm" href="?tab=send">Xem &amp; chỉnh →</a></div>
+  <div class="step"><span class="ic {{if or .Guests (and .Card.Live (not (index .Plan.Can "guestNames")))}}done{{end}}">✉</span><div class="tx"><b>Gửi thiệp cho khách</b><small>Copy link chung, hoặc gửi link riêng mang tên từng khách.</small></div><a class="btn sm" href="?tab=send">Gửi thiệp →</a></div>
+</div>
+<div class="tiles">
+  <div class="tile-s"><small>Lượt xem</small><b>{{.Card.Views}}</b><small>Giới hạn {{vnd .Plan.Views}}</small><div class="bar"><i style="width:{{pct .Card.Views .Plan.Views}}%"></i></div></div>
+  <div class="tile-s"><small>Lượt thích</small><b>{{.Card.Likes}}</b></div>
+  <div class="tile-s"><small>Lời chúc</small><b>{{len .Wishes}}</b></div>
+  <div class="tile-s"><small>Sẽ tham dự</small><b>{{.Yes}}</b><small>{{.People}} người</small></div>
+</div>
+<div class="panel row">
+  <div style="flex:1"><h3>Chia sẻ</h3>{{if .Card.Live}}<span class="mono" id="link-o"></span>{{else}}<small style="color:var(--mute)">Thiệp chưa xuất bản.</small>{{end}}</div>
+  {{if not .Card.Live}}<button class="btn sm" onclick="publish()">Xuất bản ngay</button>{{end}}
+  <a class="btn sm ghost" href="/c/{{.Card.Slug}}?open=1" target="_blank">Xem trước như khách</a>
+</div>
+{{if .Card.ExpiresAt}}<p style="color:var(--mute);font-size:13px">Thiệp hiển thị tới hết ngày {{date .Card.ExpiresAt}}.</p>{{end}}
+{{end}}
+
+{{if eq .Tab "send"}}
+<div class="panel">
+  <h3>Link thiệp của bạn</h3>
+  {{if .Card.Live}}
+  <div class="inline-form" style="margin-top:10px"><input readonly class="mono" id="link"><button class="btn sm" onclick="copyText(document.getElementById('link').value, this)">Copy link</button><a class="btn sm ghost" href="/c/{{.Card.Slug}}" target="_blank">Mở</a></div>
+  {{else}}<p style="color:var(--mute)">Thiệp chưa xuất bản nên chưa có link để gửi.</p><div class="row" style="justify-content:flex-start"><button class="btn sm" onclick="publish()">🚀 Xuất bản ngay</button><a class="btn sm ghost" href="/c/{{.Card.Slug}}?open=1" target="_blank">Xem trước như khách</a></div>{{end}}
+</div>
+<div class="panel">
+  <h3>Khi gửi link qua Zalo, Messenger, Facebook</h3>
+  <p style="color:var(--mute);font-size:14px;margin-top:0">Khung khách nhìn thấy trước khi bấm vào thiệp.</p>
+  <div class="row" style="align-items:flex-start;gap:24px;flex-wrap:wrap">
+    <div style="flex:0 0 280px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#f6f6f6">
+      <div id="og-img" style="height:150px;background:#ddd center/cover"></div>
+      <div style="padding:10px 12px;font-size:13px"><small style="color:var(--mute)">{{.Link}}</small><b id="og-title" style="display:block"></b><span id="og-desc" style="color:#555"></span></div>
+    </div>
+    <div style="flex:1;min-width:260px">
+      <label>Ảnh khi chia sẻ</label><div class="thumbs" id="og-pick" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+      <label class="btn sm ghost" style="cursor:pointer;margin:6px 0">+ Tải ảnh khác lên<input type="file" accept="image/*" id="og-up" hidden></label>
+      <label for="share-title">Tiêu đề</label><input id="share-title" placeholder="{{.Card.Title}}" maxlength="120">
+      <label for="share-desc">Lời giới thiệu</label><textarea id="share-desc" maxlength="300"></textarea>
+      <p><button class="btn sm" onclick="saveShare(this)">Lưu ảnh &amp; lời</button></p>
+    </div>
+  </div>
+</div>
+<div class="panel">
+  <h3>Link riêng từng khách</h3>
+  <p style="color:var(--mute);font-size:14px;margin-top:0">Mỗi khách một link — tên họ tự hiện lên thiệp ở chỗ có {{"{{guestName}}"}}.</p>
+  {{if index .Plan.Can "guestNames"}}
+  <label for="names">Thêm khách (mỗi dòng một tên)</label><textarea id="names" placeholder="Anh Nam&#10;Chị Lan và gia đình"></textarea>
+  <p><button class="btn sm" onclick="addGuests()">Thêm khách</button></p>
+  <table><tr><th>Tên</th><th>Link riêng</th><th>Đã mở</th><th>Phản hồi</th><th></th></tr>
+  {{range .Guests}}<tr><td>{{.Name}}</td><td><button class="btn sm ghost" data-token="{{.Token}}" onclick="copyText(LINK + '?g=' + this.dataset.token, this)">Copy link</button></td>
+    <td>{{if .Opened}}✓{{end}}</td><td>{{if eq .RSVP "yes"}}<span class="chip ok">Đến · {{.People}}</span>{{else if eq .RSVP "no"}}<span class="chip">Không đến</span>{{end}}</td>
+    <td><button class="link" onclick="delGuest({{.ID}})">Xoá</button></td></tr>{{else}}<tr><td colspan="5" style="color:var(--mute)">Chưa có khách nào.</td></tr>{{end}}
+  </table>
+  {{else}}<p class="note">👑 Tính năng này cần gói Basic trở lên. <a class="under" href="/dashboard/plan">Xem các gói</a></p>{{end}}
+</div>
+{{end}}
+
+{{if eq .Tab "qr"}}
+<div class="panel">
+  <h3>Mừng cưới qua mã QR</h3>
+  <p style="color:var(--mute);font-size:14px">Khách quét mã bằng app ngân hàng để gửi tiền mừng thẳng vào tài khoản của bạn — {{brand}} không giữ đồng nào. Mã hiện ở nút 🎁 trên thanh dưới của thiệp và ở khối “Mã QR mừng cưới” trong thiệp.</p>
+  <datalist id="bank-list">{{range dict "VCB" "Vietcombank" "TCB" "Techcombank" "MB" "MB Bank" "ACB" "ACB" "BIDV" "BIDV" "ICB" "VietinBank" "VPB" "VPBank" "TPB" "TPBank" "STB" "Sacombank" "VIB" "VIB" "VBA" "Agribank" "HDB" "HDBank" "SHB" "SHB" "OCB" "OCB" "MSB" "MSB" "TIMO" "Timo" "CAKE" "Cake"}}<option value="{{.}}">{{end}}</datalist>
+  <div id="banks"></div>
+  <div class="row" style="justify-content:flex-start;margin-top:12px"><button class="btn sm ghost" id="add-bank" onclick="addBank()">+ Thêm tài khoản</button><button class="btn sm" onclick="saveBanks(this)">Lưu</button></div>
+  <p style="font-size:12px;color:var(--mute)">Mã ngân hàng theo VietQR: VCB, TCB, MB, ACB, BIDV, ICB (VietinBank), VPB, TPB… Tối đa 4 tài khoản.</p>
+</div>
+{{end}}
+
+{{if eq .Tab "rsvp"}}
+<div class="tiles">
+  <div class="tile-s"><small>Sẽ tham dự</small><b>{{.Yes}}</b></div>
+  <div class="tile-s"><small>Tổng khách</small><b>{{.People}}</b></div>
+  <div class="tile-s"><small>Không thể đến</small><b>{{.No}}</b></div>
+</div>
+<table><tr><th>Tên</th><th>Tham dự</th><th>Số người</th><th>Lời nhắn</th><th>Lúc</th></tr>
+{{range .RSVPs}}<tr><td>{{.Name}}</td><td>{{if .Attending}}<span class="chip ok">Có</span>{{else}}<span class="chip">Không</span>{{end}}</td><td>{{.People}}</td><td>{{.Message}}</td><td>{{.CreatedAt.Format "02/01 15:04"}}</td></tr>
+{{else}}<tr><td colspan="5" style="color:var(--mute)">Chưa có phản hồi nào.</td></tr>{{end}}</table>
+{{end}}
+
+{{if eq .Tab "wishes"}}
+{{template "wishlist" .Wishes}}
+{{end}}
+
+{{if eq .Tab "settings"}}
+<div class="panel">
+  <h3>Chung</h3>
+  <label>Tên thiệp</label><div class="inline-form"><input id="s-title" value="{{.Card.Title}}" maxlength="200"><button class="btn sm" onclick="patch({title: document.getElementById('s-title').value}, this)">Lưu</button></div>
+  <label>Link thiệp</label>
+  <div class="inline-form"><span style="align-self:center;color:var(--mute)">/c/</span><input id="s-slug" value="{{.Card.Slug}}" {{if not (index .Plan.Can "customSlug")}}disabled title="Cần gói Premium"{{end}}><button class="btn sm" {{if not (index .Plan.Can "customSlug")}}disabled{{end}} onclick="patch({slug: document.getElementById('s-slug').value}, this, true)">Lưu</button></div>
+  {{if not (index .Plan.Can "customSlug")}}<small style="color:var(--mute)">👑 Link riêng theo tên hai bạn (vd. /c/huy-anh) cần gói Premium.</small>{{end}}
+</div>
+<div class="panel">
+  <h3>Xuất bản</h3>
+  {{if .Card.Expired}}<p>Thiệp đã hết hạn hiển thị từ {{date .Card.ExpiresAt}}. Nâng gói để mở lại.</p><button class="btn sm" onclick="publish()">Mở lại</button>
+  {{else if .Card.Published}}<p>Thiệp đang hiển thị cho khách{{if .Card.ExpiresAt}} tới hết {{date .Card.ExpiresAt}}{{end}}.</p><button class="btn sm ghost" onclick="api('POST', BASE + '/unpublish').then(() => location.reload())">Gỡ xuất bản</button>
+  {{else}}<p>Thiệp đang là bản nháp.</p><button class="btn sm" onclick="publish()">🚀 Xuất bản</button>{{end}}
+</div>
+<div class="panel">
+  <h3 style="color:#b3261e">Xoá thiệp</h3>
+  <p style="color:var(--mute);font-size:14px">Xoá vĩnh viễn thiệp cùng khách mời, phản hồi tham dự và lời chúc. Không hoàn tác được.</p>
+  <button class="btn sm danger" onclick="delCard()">Xoá thiệp này</button>
+</div>
+{{end}}
+
+<script>
+const BASE = '/api/cards/{{.Card.ID}}', LINK = location.protocol + {{.Link}}
+let DOC = {{json .Doc}}
+const $ = id => document.getElementById(id)
+async function publish() { await api('POST', BASE + '/publish'); location.reload() }
+async function patch(body, btn, reload) { await api('PATCH', BASE, body); if (reload) location.reload(); else if (btn) { btn.textContent = 'Đã lưu ✓'; setTimeout(() => btn.textContent = 'Lưu', 1200) } }
+async function delCard() { if (confirm('Xoá vĩnh viễn thiệp này? Không hoàn tác được.')) { await api('DELETE', BASE); location.href = '/dashboard/invitations' } }
+async function addGuests() { await api('POST', BASE + '/guests', { names: $('names').value }); location.reload() }
+async function delGuest(id) { if (confirm('Xoá khách này?')) { await api('DELETE', BASE + '/guests/' + id); location.reload() } }
+if ($('link')) $('link').value = LINK
+if ($('link-o')) $('link-o').textContent = LINK
+
+// overview checklist
+const banks = (DOC.banks || []).filter(b => b.bank && b.account), share = DOC.share || {}
+if ($('ic-qr') && banks.length) $('ic-qr').classList.add('done')
+if ($('ic-share') && (share.image || share.title)) $('ic-share').classList.add('done')
+if ($('steps-done')) $('steps-done').textContent = document.querySelectorAll('.ic.done').length + '/4 bước'
+
+// share preview
+if ($('og-pick')) {
+  DOC.share ||= {}
+  const imgs = [...new Set(JSON.stringify(DOC).match(/\/uploads\/[\w.-]+\.(?:jpg|png|webp|gif)/g) || [])]
+  const pick = u => { DOC.share.image = u; $('og-img').style.backgroundImage = u ? `url("${u}")` : ''; document.querySelectorAll('#og-pick img').forEach(i => i.style.outline = i.dataset.u === u ? '3px solid var(--wine)' : '') }
+  const addImg = u => { const i = Object.assign(document.createElement('img'), { src: u, style: 'width:64px;height:64px' }); i.dataset.u = u; i.onclick = () => pick(u); $('og-pick').append(i) }
+  imgs.forEach(addImg)
+  if (DOC.share.image && !imgs.includes(DOC.share.image)) addImg(DOC.share.image)
+  pick(DOC.share.image || '')
+  $('og-up').onchange = async e => { const j = await Card.upload(e.target.files[0]); if (j.error) return alert(j.error); addImg(j.url); pick(j.url) }
+  const t = $('share-title'), d = $('share-desc')
+  t.value = DOC.share.title || ''; d.value = DOC.share.desc || ''
+  const upd = () => { $('og-title').textContent = t.value || t.placeholder; $('og-desc').textContent = d.value }
+  t.oninput = d.oninput = upd; upd()
+  window.saveShare = async btn => { DOC.share.title = t.value; DOC.share.desc = d.value; await api('PATCH', BASE, { share: DOC.share }); btn.textContent = 'Đã lưu ✓' }
+}
+
+// banks
+if ($('banks')) {
+  DOC.banks ||= []
+  const draw = () => {
+    $('banks').replaceChildren()
+    DOC.banks.forEach((b, i) => {
+      const row = document.createElement('div'); row.className = 'row'; row.style.margin = '8px 0'
+      const inp = (k, ph, w) => { const e = Object.assign(document.createElement('input'), { value: b[k] || '', placeholder: ph, ariaLabel: ph }); if (k === 'bank') e.setAttribute('list', 'bank-list'); e.style.flex = w; e.oninput = () => b[k] = e.value.trim(); return e }
+      const x = Object.assign(document.createElement('button'), { className: 'link', textContent: '✕', title: 'Bỏ', onclick: () => { DOC.banks.splice(i, 1); draw() } }); x.style.flex = '0'
+      row.append(inp('label', 'Nhãn (Nhà trai…)', 1), inp('bank', 'Ngân hàng (VCB)', 1), inp('account', 'Số tài khoản', 1.4), inp('name', 'Tên chủ tài khoản', 1.6), x)
+      $('banks').append(row)
+    })
+    $('add-bank').disabled = DOC.banks.length >= 4
+    if (!DOC.banks.length) $('banks').append(Object.assign(document.createElement('p'), { textContent: 'Chưa có tài khoản nào. Thêm tài khoản của nhà trai, nhà gái hay của hai bạn.', style: 'color:var(--mute)' }))
+  }
+  window.addBank = () => { if (DOC.banks.length < 4) DOC.banks.push({ label: '', bank: '', account: '', name: '' }); draw() }
+  window.saveBanks = async btn => {
+    const half = DOC.banks.filter(b => !b.bank !== !b.account)
+    if (half.length) return alert('Mỗi tài khoản cần cả mã ngân hàng và số tài khoản — điền đủ hoặc bấm ✕ để bỏ dòng đó.')
+    DOC.banks = DOC.banks.filter(b => b.bank && b.account); await api('PATCH', BASE, { banks: DOC.banks }); draw(); btn.textContent = 'Đã lưu ✓'; setTimeout(() => btn.textContent = 'Lưu', 1200) }
+  draw()
+}
+</script>
+{{end}}

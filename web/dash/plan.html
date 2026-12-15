@@ -1,0 +1,33 @@
+{{define "title"}}Gói dịch vụ của tôi{{end}}
+{{define "content"}}
+<h1>Gói dịch vụ của tôi</h1>
+<p class="lead">Bạn đang dùng gói <b>{{.Plan.Name}}</b></p>
+<div class="panel">
+  <h3>Bạn đã dùng tới đâu</h3>
+  <div class="tiles" style="margin:12px 0 0">
+    <div><small>Thiệp đã xuất bản</small><b class="serif" style="display:block;font-size:26px">{{.Usage.Published}}/{{.Plan.Cards}}</b><div class="bar"><i style="width:{{pct .Usage.Published .Plan.Cards}}%"></i></div></div>
+    <div><small>Ảnh nhiều nhất trong 1 thiệp</small><b class="serif" style="display:block;font-size:26px">{{.Usage.MaxImages}}/{{.Plan.Images}}</b><div class="bar"><i style="width:{{pct .Usage.MaxImages .Plan.Images}}%"></i></div></div>
+    <div><small>Dung lượng ảnh</small><b class="serif" style="display:block;font-size:26px">{{.Usage.StorageMB}} MB/{{.Plan.StorageMB}} MB</b><div class="bar"><i style="width:{{pct .Usage.StorageMB .Plan.StorageMB}}%"></i></div></div>
+  </div>
+</div>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-bottom:24px">
+{{range .Plans}}<div class="card plan" {{if eq .ID $.Plan.ID}}style="border:2px solid var(--wine)"{{end}}>
+  <h3>{{.Name}}</h3><div class="tag">{{.Tagline}}</div>
+  <ul><li>Số thiệp xuất bản: {{.Cards}}</li><li>Ảnh mỗi thiệp: {{.Images}}</li><li>Lượt xem mỗi thiệp: {{vnd .Views}}</li><li>Giữ thiệp online: {{.Months}} tháng</li><li>Dung lượng ảnh: {{.StorageMB}} MB</li>{{range .Features}}<li>{{.}}</li>{{end}}</ul>
+  {{if eq .ID $.Plan.ID}}<span class="btn ghost" style="cursor:default">Gói hiện tại</span>{{else if ne .ID "free"}}<a class="btn" href="{{contact}}" target="_blank" rel="noopener">Liên hệ nâng cấp</a>{{end}}
+</div>{{end}}
+</div>
+<div class="panel">
+  <h3>So sánh đầy đủ</h3>
+  <table class="cmp" style="margin-top:12px">
+    <tr><th></th>{{range .Plans}}<th class="{{if eq .ID $.Plan.ID}}cur{{end}}">{{.Name}}</th>{{end}}</tr>
+    <tr><td>Số thiệp xuất bản</td>{{range .Plans}}<td class="{{if eq .ID $.Plan.ID}}cur{{end}}">{{.Cards}}</td>{{end}}</tr>
+    <tr><td>Ảnh mỗi thiệp</td>{{range .Plans}}<td class="{{if eq .ID $.Plan.ID}}cur{{end}}">{{.Images}}</td>{{end}}</tr>
+    <tr><td>Lượt xem mỗi thiệp</td>{{range .Plans}}<td class="{{if eq .ID $.Plan.ID}}cur{{end}}">{{vnd .Views}}</td>{{end}}</tr>
+    <tr><td>Giữ thiệp online</td>{{range .Plans}}<td class="{{if eq .ID $.Plan.ID}}cur{{end}}">{{.Months}} tháng</td>{{end}}</tr>
+    <tr><td>Dung lượng ảnh</td>{{range .Plans}}<td class="{{if eq .ID $.Plan.ID}}cur{{end}}">{{.StorageMB}} MB</td>{{end}}</tr>
+    {{range $k, $l := dict "nologo" "Bỏ logo trên thiệp" "guestNames" "Tự động điền tên từng khách" "album" "Album ảnh cưới" "music" "Dùng nhạc riêng" "youtube" "Chèn video YouTube" "links" "Gắn liên kết vào thiệp" "customSlug" "Link thiệp riêng theo tên hai bạn"}}
+    <tr><td>{{$l}}</td>{{range $.Plans}}<td class="{{if eq .ID $.Plan.ID}}cur{{end}}">{{if index .Can $k}}✓{{else}}—{{end}}</td>{{end}}</tr>{{end}}
+  </table>
+</div>
+{{end}}

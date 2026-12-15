@@ -1,0 +1,67 @@
+{{define "title"}}Mẫu thiết kế sẵn{{end}}
+{{define "content"}}
+<div class="head-row">
+  <div><h1>Mẫu thiết kế sẵn</h1><p class="lead">Chọn một mẫu để bắt đầu thiệp của bạn</p></div>
+  <select id="tier" aria-label="Lọc theo gói" style="width:auto"><option value="">Tất cả gói</option><option value="free">Free</option><option value="basic">Basic</option><option value="premium">Premium</option></select>
+</div>
+<div class="chips" id="cats"><button class="on" data-c="">Tất cả</button>{{range .Categories}}<button data-c="{{.ID}}">{{.Name}}</button>{{end}}</div>
+<div class="cards" id="grid"></div>
+
+<div class="modal-bg" id="modal"><div class="modal-box">
+  <button class="x" aria-label="Đóng" onclick="closeModal()">✕</button>
+  <div class="phone-col"><iframe id="pv" title="Xem trước"></iframe></div>
+  <div class="info">
+    <span class="chip" id="m-tier"></span>
+    <h1 id="m-name" style="font-size:34px;margin:10px 0"></h1>
+    <ul class="check">
+      <li>✦ <b>Chuyên nghiệp:</b> thiết kế đẹp mắt, phù hợp nhiều phong cách</li>
+      <li>✦ <b>Dễ dàng:</b> chỉnh sửa trực quan, không cần kinh nghiệm</li>
+      <li>✦ <b>Tiện lợi:</b> chia sẻ qua Zalo, Messenger hoặc tin nhắn</li>
+      <li>✦ <b>Tối ưu:</b> hiển thị tốt trên mọi thiết bị</li>
+    </ul>
+    <p id="m-note" class="note" style="display:none"></p>
+    <div class="row" style="margin-top:20px;flex-wrap:wrap">
+      <a class="btn ghost" id="m-full" target="_blank">▶ Xem hiệu ứng thiệp</a>
+      <button class="btn" id="m-use">Dùng mẫu này</button>
+    </div>
+  </div>
+</div></div>
+
+<script>
+const PLAN = {{.Plan.ID}}, RANK = { free: 0, basic: 1, premium: 2 }
+let TPL = [], cat = '', current
+const grid = document.getElementById('grid')
+function draw() {
+  grid.replaceChildren()
+  const tier = document.getElementById('tier').value
+  for (const t of TPL.filter(t => (!cat || t.category === cat) && (!tier || t.tier === tier))) {
+    const c = document.createElement('div'); c.className = 'ccard'
+    const th = document.createElement('div'); th.className = 'thumb'; th.onclick = () => openModal(t)
+    Object.assign(th, { tabIndex: 0, role: 'button', ariaLabel: 'Xem mẫu ' + t.name, onkeydown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openModal(t) } } })
+    const chip = Object.assign(document.createElement('span'), { className: 'chip tier', textContent: t.tier })
+    th.append(chip)
+    const body = document.createElement('div'); body.className = 'body'
+    body.append(Object.assign(document.createElement('span'), { className: 't', textContent: t.name }))
+    c.append(th, body); grid.append(c); thumb(th, t.doc)
+  }
+}
+function openModal(t) {
+  current = t
+  document.getElementById('pv').src = '/mau-thiep/' + t.id
+  document.getElementById('m-name').textContent = t.name
+  document.getElementById('m-tier').textContent = t.tier
+  document.getElementById('m-full').href = '/mau-thiep/' + t.id
+  const note = document.getElementById('m-note')
+  note.style.display = RANK[t.tier] > RANK[PLAN] ? '' : 'none'
+  note.textContent = `Bạn vẫn thiết kế thử được mẫu này; cần gói ${t.tier} để xuất bản.`
+  document.getElementById('modal').classList.add('on')
+}
+function closeModal() { document.getElementById('modal').classList.remove('on'); document.getElementById('pv').src = 'about:blank' }
+document.getElementById('modal').onclick = e => { if (e.target.id === 'modal') closeModal() }
+const use = document.getElementById('m-use')
+use.onclick = async () => { const j = await api('POST', '/api/cards', { template: current.id }); use.disabled = true; location.href = '/editor/' + j.id }
+document.getElementById('cats').onclick = e => { const b = e.target.closest('button'); if (!b) return; cat = b.dataset.c; document.querySelectorAll('#cats button').forEach(x => x.classList.toggle('on', x === b)); draw() }
+document.getElementById('tier').onchange = draw
+fetch('/api/templates').then(r => r.json()).then(l => { TPL = l; draw(); const open = TPL.find(t => t.id === {{.Open}}); if (open) openModal(open) })
+</script>
+{{end}}

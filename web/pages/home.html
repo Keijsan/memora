@@ -1,0 +1,144 @@
+{{define "content"}}
+<div class="hero">
+  <span class="orn" style="left:44%;top:14%">🦢</span>
+  <span class="orn" style="right:6%;top:12%;animation-delay:1s">💛</span>
+  <span class="orn" style="left:40%;bottom:16%;animation-delay:2s">🕊️</span>
+  <span class="orn" style="right:8%;top:52%;animation-delay:3s">💍</span>
+  <div class="wrap hero-in">
+    <div>
+      <div class="rating"><span class="stars">★★★★★</span> <b>5.0</b>/5</div>
+      <div class="eyebrow">Thiệp cưới điện tử</div>
+      <h1>Kể câu chuyện tình yêu của bạn bằng một trang thiệp.</h1>
+      <p>Chọn mẫu, tùy chỉnh nội dung, xuất bản và chia sẻ link riêng cho từng khách mời. Nhận lời chúc, RSVP và mừng cưới ngay trên thiệp.</p>
+      <div class="cta"><a class="btn" href="/register">Bắt đầu miễn phí →</a><a class="under" href="/mau-thiep">Xem mẫu thiệp</a></div>
+      <small>Tạo và xem thử miễn phí · Không cần thẻ</small>
+    </div>
+    <div class="phone"><div class="screen"><iframe src="/mau-thiep/ivory" title="Thiệp mẫu" loading="lazy"></iframe></div></div>
+  </div>
+</div>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head caps"><span>Bộ sưu tập</span><span>{{len .Templates}} mẫu thiệp</span></div>
+    <h2>Chọn một mẫu, thay chữ và ảnh của hai bạn</h2>
+    <p class="sub">Bấm vào một mẫu để xem thiệp chạy như khách mời sẽ thấy.</p>
+  </div>
+  {{template "tplgrid" .Templates}}
+  <p class="center"><a class="btn ghost" href="/mau-thiep">Xem tất cả {{len .Templates}} mẫu thiệp →</a></p>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head caps"><span>Tính năng</span><span>6 tính năng</span></div>
+    <h2>Mọi thứ cho ngày trọng đại</h2>
+    <p class="sub">Một nền tảng, trọn vẹn từ thiết kế đến khách mời.</p>
+    <div class="feat">
+      <div class="col l">
+        <div class="item on"><h3>Tùy chỉnh dễ dàng</h3><p>Sửa từng chữ, từng tấm ảnh — không cần biết code.</p></div>
+        <div class="item"><h3>Nhạc nền &amp; hiệu ứng</h3><p>Màn mở thiệp, nhạc nền, đếm ngược, animation lung linh.</p></div>
+        <div class="item"><h3>Album ảnh cưới</h3><p>Lướt bộ ảnh cưới ngay trong thiệp, chạm để xem toàn màn.</p></div>
+      </div>
+      <div class="phone"><div class="screen"><iframe src="/mau-thiep/crimson?open=1" title="Thiệp mẫu" loading="lazy"></iframe></div></div>
+      <div class="col">
+        <div class="item"><h3>Tên khách mời tự động</h3><p>Mỗi khách một link riêng, tên tự hiện lên thiệp.</p></div>
+        <div class="item"><h3>Hộp mừng QR</h3><p>Khách quét VietQR gửi mừng cưới thẳng vào tài khoản của bạn.</p></div>
+        <div class="item"><h3>Xác nhận tham dự &amp; thống kê</h3><p>Khách bấm xác nhận ngay trên thiệp — số người đến cập nhật tức thì.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap steps">
+    <div>
+      <div class="sec-head caps"><span>Cách làm</span><span>3 bước</span></div>
+      <h2>Bắt đầu chỉ với 3 bước</h2>
+      <div class="step"><b>01</b>Chọn mẫu thiệp bạn thích</div>
+      <div class="step"><b>02</b>Tùy chỉnh nội dung &amp; ảnh cưới</div>
+      <div class="step"><b>03</b>Xuất bản và gửi link cho khách</div>
+      <p style="margin-top:28px"><a class="btn" href="/register">Tạo thiệp cưới của bạn</a></p>
+    </div>
+    <div class="mosaic">
+      {{range .Templates}}<div style="background:{{.Bg}};color:{{.Fg}}">Save<br>the date</div>{{end}}
+      {{range .Templates}}<div style="background:{{.Bg}};color:{{.Accent}}">♡</div>{{end}}
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="led">
+      <div>
+        <div class="caps" style="border-top:1px solid #6d4148;padding-top:14px;margin-bottom:24px"><span class="chip">MỚI</span>Video LED cưới</div>
+        <h2>Phông LED sân khấu<br><em>mang tên hai bạn</em></h2>
+        <p style="font-size:15px">Màn LED sau sân khấu tiệc cưới không còn là tấm ảnh đứng yên: chọn cảnh, gõ tên và ngày cưới, tải video đúng kích thước màn LED.</p>
+        <ul>
+          <li>Nhiều cảnh chuyển động: ngân hà, pháo hoa, rèm đèn…</li>
+          <li>Đúng mọi khổ màn: Full HD, 4K, siêu ngang</li>
+          <li>Xem thử ngay trên trình duyệt</li>
+        </ul>
+        <span class="btn gold" style="cursor:default">Sắp ra mắt</span>
+      </div>
+      <div class="screen-led">
+        <div class="caps" style="opacity:.7;position:relative">Lễ thành hôn</div>
+        <div class="n">Gia Huy ♡ Minh Anh</div>
+        <div style="font-size:11px;letter-spacing:.3em;opacity:.7;position:relative">14 · 03 · 2027</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head caps"><span>Cảm nhận</span><span>{{len .Reviews}} đánh giá</span></div>
+    <div class="row" style="justify-content:space-between;align-items:flex-end">
+      <div><h2>Khách hàng nói gì</h2><p class="sub">Đánh giá của những người đã tự tay làm và gửi thiệp bằng {{brand}}.</p></div>
+      <div class="row"><span class="big-score">5.0</span><span class="stars">★★★★★</span></div>
+    </div>
+    <div class="reviews">
+      {{range .Reviews}}<div class="review"><span class="stars">★★★★★</span><q>{{.Text}}</q><div class="who"><b>{{.Name}}</b><span>{{.Date}}</span></div></div>{{end}}
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="pricing">{{template "plans" .}}</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head caps"><span>Theo dịp</span><span>5 dịp</span></div>
+    <h2>Thiệp mời online cho mọi dịp</h2>
+    <p class="sub">Đám cưới là nơi chúng tôi bắt đầu và cũng là kho mẫu dày nhất. Nhưng cùng bộ công cụ đó dựng được thiệp mời cho bất cứ dịp nào.</p>
+    <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))">
+      <div class="card occ"><h3>Thiệp cưới</h3><p>Mẫu thiệp cưới điện tử, tự chỉnh ảnh và lời mời trong 15 phút. Link riêng từng khách, RSVP và mừng cưới QR.</p><a class="under" href="/mau-thiep">Xem mẫu →</a></div>
+      <a class="card occ" href="/mau-thiep" style="text-decoration:none;color:inherit"><h3>Thiệp sinh nhật</h3><p>Thiệp mời sinh nhật cho người lớn và trẻ nhỏ. Gửi link rồi theo dõi ai đã xác nhận.</p></a>
+      <div class="card occ soon"><h3>Thiệp thôi nôi &amp; đầy tháng</h3><p>Thay ảnh bé, điền giờ và địa chỉ, gửi link cho họ hàng trong vài phút.</p><span class="soon-chip">Sắp ra mắt</span></div>
+      <div class="card occ soon"><h3>Thiệp sự kiện &amp; khai trương</h3><p>Khai trương, hội nghị khách hàng — nắm số lượng tham dự trước ngày tổ chức.</p><span class="soon-chip">Sắp ra mắt</span></div>
+      <div class="card occ soon"><h3>Thiệp kỷ niệm &amp; họp lớp</h3><p>Kỷ niệm ngày cưới, mừng thọ, họp lớp, tất niên — khách xác nhận ngay trên điện thoại.</p><span class="soon-chip">Sắp ra mắt</span></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head caps"><span>Hỏi đáp</span><span>6 câu hỏi</span></div>
+    <div class="faq">
+      <h2>Câu hỏi thường gặp</h2>
+      <div>
+        <details><summary>Tạo thiệp cưới online có mất phí không?</summary><p>Bạn tạo và xem thử miễn phí, không cần thẻ ngân hàng. Chỉ khi cần bỏ logo, link riêng từng khách hoặc mẫu Premium mới cần nâng gói.</p></details>
+        <details><summary>Không biết thiết kế thì có làm được không?</summary><p>Được. Chọn mẫu có sẵn rồi thay ảnh, tên, ngày giờ và địa điểm. Phần lớn người dùng xong thiệp đầu tiên trong khoảng 15 phút.</p></details>
+        <details><summary>Gửi thiệp cho khách mời bằng cách nào?</summary><p>Mỗi thiệp có một link riêng, gửi qua Zalo, Messenger, SMS hay email. Có thể tạo link riêng từng khách để tên họ tự hiện lên thiệp.</p></details>
+        <details><summary>Khách có cần cài ứng dụng hay đăng ký tài khoản không?</summary><p>Không. Khách bấm link là thiệp mở ngay trên trình duyệt điện thoại.</p></details>
+        <details><summary>Thiệp online còn dùng được cho dịp nào khác ngoài đám cưới?</summary><p>Sinh nhật, thôi nôi, khai trương, hội nghị, họp lớp… Hiện kho mẫu tập trung vào thiệp cưới.</p></details>
+        <details><summary>Thiệp đã xuất bản còn sống trong bao lâu?</summary><p>Suốt thời hạn gói. Hết hạn link tạm ngừng, dữ liệu không bị xoá — gia hạn là thiệp hoạt động lại.</p></details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+// highlight feature on hover, like the original
+document.querySelectorAll('.feat .item').forEach(el => el.addEventListener('mouseenter', () => {
+  document.querySelectorAll('.feat .item').forEach(x => x.classList.toggle('on', x === el))
+}))
+</script>
+{{end}}

@@ -1,0 +1,26 @@
+{{define "title"}}Tổng quan{{end}}
+{{define "content"}}
+<div class="panel row" style="gap:18px">
+  <span class="avatar lg">{{initial .User.Name}}</span>
+  <div style="flex:1"><h3 style="margin:0">{{.User.Name}}</h3><div style="color:var(--mute);font-size:14px">{{.User.Email}}</div>
+  <div style="margin-top:6px"><span class="chip">{{.Plan.Name}}</span> <a class="under" href="/dashboard/plan">Nâng cấp ↗</a></div></div>
+</div>
+<div class="tiles">
+  <a class="tile-s" href="/dashboard/wishes"><b>{{.WishCount}}</b><small>Lời chúc</small></a>
+  <a class="tile-s" href="/dashboard/rsvps"><b>{{.RSVPCount}}</b><small>Khách sẽ tham dự</small></a>
+  <a class="tile-s" href="/dashboard/account"><b>☺</b><small>Tài khoản</small></a>
+</div>
+<h2 style="font-size:28px">Thống kê sử dụng</h2>
+<div class="tiles">
+  <div class="tile-s"><small>Thiệp xuất bản</small><b>{{.Usage.Published}} / {{.Plan.Cards}}</b><div class="bar"><i style="width:{{pct .Usage.Published .Plan.Cards}}%"></i></div><small>Giới hạn {{.Plan.Cards}} thiệp</small></div>
+  <div class="tile-s"><small>Hình ảnh</small><b>{{.Usage.MaxImages}} / {{.Plan.Images}}</b><div class="bar"><i style="width:{{pct .Usage.MaxImages .Plan.Images}}%"></i></div><small>Giới hạn {{.Plan.Images}} ảnh / thiệp</small></div>
+  <div class="tile-s"><small>Lượt xem</small><b>{{.Usage.Views}}</b><div class="bar"><i style="width:{{pct .Usage.Views .Plan.Views}}%"></i></div><small>Giới hạn {{vnd .Plan.Views}} lượt / thiệp</small></div>
+  <div class="tile-s"><small>Dung lượng lưu trữ</small><b>{{.Usage.StorageMB}} MB</b><div class="bar"><i style="width:{{pct .Usage.StorageMB .Plan.StorageMB}}%"></i></div><small>/ {{.Plan.StorageMB}} MB ảnh, nhạc</small></div>
+</div>
+{{if eq .Plan.ID "free"}}<a class="panel row" href="/dashboard/plan" style="text-decoration:none;background:linear-gradient(120deg,#fbf0f1,#fff)"><div style="flex:1"><h3>Nâng cấp giới hạn</h3><small style="color:var(--mute)">Bỏ logo, tên khách tự động, album ảnh, nhạc riêng và nhiều hơn nữa</small></div><span>→</span></a>{{end}}
+<div class="head-row" style="margin-top:12px"><h2 style="font-size:28px">Thiệp gần đây</h2><a class="btn sm" href="/dashboard/create">+ Tạo thiệp mới</a></div>
+{{if .Cards}}<div class="cards">{{range $i, $c := .Cards}}{{if lt $i 4}}
+  <a class="ccard" href="/dashboard/invitations/{{.ID}}" style="text-decoration:none"><div class="body"><span class="t">{{.Title}}</span>
+  <span class="meta">{{if .Expired}}<span class="chip bad">Hết hạn</span>{{else if .Published}}<span class="chip ok">Đã xuất bản</span>{{else}}<span class="chip">Bản nháp</span>{{end}} {{.Views}} lượt xem</span></div></a>
+{{end}}{{end}}</div>{{else}}<div class="panel center">Chưa có thiệp nào. <a class="under" href="/dashboard/create">Chọn mẫu để bắt đầu →</a></div>{{end}}
+{{end}}

@@ -1,0 +1,10 @@
+{{define "title"}}Đóng góp ý kiến{{end}}
+{{define "content"}}
+<h1>Đóng góp ý kiến</h1>
+<p class="lead">Ý kiến của bạn giúp {{brand}} tốt hơn mỗi ngày</p>
+{{if .Sent}}<div class="flash">Cảm ơn bạn đã góp ý! 💌</div>{{end}}
+<form class="panel" method="post" action="/dashboard/feedback" style="max-width:640px">
+  <label for="f-message">Nội dung góp ý</label><textarea id="f-message" name="message" maxlength="5000" required style="min-height:160px"></textarea>
+  <p><button class="btn sm">Gửi góp ý</button></p>
+</form>
+{{end}}

@@ -1,0 +1,32 @@
+{{define "title"}}Thiệp online{{end}}
+{{define "content"}}
+<div class="head-row">
+  <div><h1>Thiệp của tôi</h1><p class="lead">{{len .Cards}} thiệp đã tạo</p></div>
+  <a class="btn" href="/dashboard/create">+ Tạo thiệp mới</a>
+</div>
+<div class="chips" id="filters"><button class="on" data-f="">Tất cả</button><button data-f="published">Đã xuất bản</button><button data-f="draft">Nháp</button><button data-f="expired">Hết hạn</button></div>
+{{if .Cards}}<div class="cards" id="list">
+{{range .Cards}}<div class="ccard" data-status="{{if .Expired}}expired{{else if .Published}}published{{else}}draft{{end}}">
+  <a class="thumb" href="/editor/{{.ID}}" data-doc="{{.ID}}"></a>
+  <div class="body">
+    <span class="t">{{.Title}}</span>
+    <span>{{if .Expired}}<span class="chip bad">Hết hạn</span>{{else if .Published}}<span class="chip ok">Đã xuất bản</span>{{else}}<span class="chip">Bản nháp</span>{{end}}</span>
+    <span class="meta"><span>👁 {{.Views}}</span><span>❤ {{.Likes}}</span><span>✓ {{.Attending}}</span><span>💬 {{.Wish}}</span></span>
+    <div class="acts">
+      <a class="btn sm" href="/editor/{{.ID}}">Sửa thiết kế</a>
+      <a class="btn sm ghost" href="/dashboard/invitations/{{.ID}}">Quản lý</a>
+      <a class="btn sm ghost" href="/c/{{.Slug}}" target="_blank">Xem</a>
+    </div>
+  </div>
+</div>{{end}}
+</div>{{else}}<div class="panel center">Chưa có thiệp nào. <a class="under" href="/dashboard/create">Chọn mẫu để bắt đầu →</a></div>{{end}}
+<script>
+const DOCS = {{json .Docs}}
+document.querySelectorAll('[data-doc]').forEach(el => thumb(el, DOCS[el.dataset.doc]))
+document.getElementById('filters').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return
+  document.querySelectorAll('#filters button').forEach(x => x.classList.toggle('on', x === b))
+  document.querySelectorAll('#list .ccard').forEach(c => c.style.display = !b.dataset.f || c.dataset.status === b.dataset.f ? '' : 'none')
+}
+</script>
+{{end}}

@@ -1,0 +1,14 @@
+{{define "title"}}Đăng ký{{end}}
+{{define "content"}}
+<form class="form card" method="post" action="/register">
+  <h2>Tạo tài khoản miễn phí</h2>
+  {{with .Error}}<div class="err">{{.}}</div>{{end}}
+  <input type="hidden" name="next" value="">
+  <label for="f-name">Tên của bạn</label><input id="f-name" name="name" value="{{.Name}}" required autofocus>
+  <label for="f-email">Email</label><input id="f-email" type="email" name="email" value="{{.Email}}" required>
+  <label for="f-password">Mật khẩu (tối thiểu 8 ký tự)</label><input id="f-password" type="password" name="password" minlength="8" maxlength="72" required>
+  <p><button class="btn" style="width:100%">Đăng ký</button></p>
+  <p class="center">Đã có tài khoản? <a href="/login">Đăng nhập</a></p>
+</form>
+<script src="/static/next.js"></script>
+{{end}}

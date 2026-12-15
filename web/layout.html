@@ -1,0 +1,74 @@
+{{define "layout"}}<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{block "title" .}}Thiệp cưới online & thiệp mời mọi dịp{{end}} — {{brand}}</title>
+<meta name="description" content="Tạo thiệp mời online: tùy chỉnh dễ dàng, gửi link riêng cho từng khách, nhận RSVP, lời chúc và mừng cưới QR.">
+<meta name="theme-color" content="#5C1A21">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=League+Spartan:wght@400;500;600;700&family=Playfair+Display:ital@0;1&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/site.css">
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav-in">
+    <div class="left caps">
+      <a href="/mau-thiep">Mẫu thiệp</a>
+      <a href="/pricing">Các gói</a>
+    </div>
+    <a href="/" class="logo"><span class="mark">♡</span>{{brand}}</a>
+    <div class="right caps">
+      {{if .User}}
+        <a class="btn sm" href="/dashboard">Thiệp của tôi</a>
+        <form method="post" action="/logout" class="inline"><button class="link caps">Đăng xuất</button></form>
+      {{else}}
+        <a class="btn sm" href="/register">Tạo thiệp miễn phí</a>
+        <a href="/login">Đăng nhập</a>
+      {{end}}
+    </div>
+  </div>
+</header>
+<main>{{template "content" .}}</main>
+<footer class="foot">
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <a href="/" class="logo" style="margin:0"><span class="mark">♡</span>{{brand}}</a>
+        <div class="tagline">Thiệp cưới online — tự làm trong vài phút, hoặc để chúng tôi thiết kế giúp bạn.</div>
+      </div>
+      <div><h4>Sản phẩm</h4><a href="/mau-thiep">Mẫu thiệp</a><a href="/pricing">Các gói</a><a href="/register">Tạo thiệp</a></div>
+      <div><h4>Hỗ trợ</h4><a href="#">Liên hệ</a><a href="#">Hỗ trợ trực tuyến</a><a href="#">Báo cáo vi phạm</a></div>
+      <div><h4>Bài viết mới</h4><a href="#">Mẫu lời mời đám cưới theo người nhận</a><a href="#">Thiệp cưới online cho khách ở xa</a></div>
+      <div><h4>Pháp lý</h4><a href="#">Điều khoản sử dụng</a><a href="#">Chính sách bảo mật</a><a href="#">Chính sách hoàn tiền</a></div>
+    </div>
+    <div class="copy">© 2026 {{brand}}</div>
+  </div>
+</footer>
+{{if not .User}}<div class="float-cta">Thiệp cưới online, tự làm trong 15 phút <a href="/register">TẠO THIỆP</a></div>{{end}}
+</body>
+</html>{{end}}
+
+{{define "tplface"}}<div class="face" style="background:{{.Bg}};color:{{.Fg}}">
+  {{if ne .Tier "free"}}<span class="badge">{{.Tier}}</span>{{end}}
+  <small style="color:{{.Accent}}">{{if eq .Category "birthday"}}Mời dự sinh nhật{{else}}Thiệp mời cưới{{end}}</small>
+  <div class="n" style="font-family:{{css .Font}}">Gia Huy<br><span style="color:{{.Accent}}">&amp;</span><br>Minh Anh</div>
+  <div class="d" style="color:{{.Accent}}">14 · 03 · 2027</div>
+</div>{{end}}
+
+{{define "tplgrid"}}<div class="tpl-row">
+{{range .}}<a class="tpl" href="/mau-thiep/{{.ID}}">{{template "tplface" .}}<span class="label">{{.Name}}</span></a>{{end}}
+</div>{{end}}
+
+{{define "plans"}}
+<div class="sec-head caps"><span>Các gói</span><span>{{len .Plans}} gói</span></div>
+<h2>Chọn gói vừa với ngày của bạn</h2>
+<p class="sub">Tạo và xem thử miễn phí. Cần thêm tính năng? Liên hệ để được tư vấn gói phù hợp.</p>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+{{range .Plans}}<div class="card plan">
+  <h3>{{.Name}}</h3><div class="tag">{{.Tagline}}</div>
+  <ul>{{range .Features}}<li>{{.}}</li>{{end}}<li>{{vnd .Views}} lượt xem</li></ul>
+  {{if ne .ID "free"}}<a class="btn" href="{{contact}}" target="_blank" rel="noopener">Liên hệ</a>{{else}}<a class="btn ghost" href="/register">Bắt đầu miễn phí</a>{{end}}
+</div>{{end}}
+</div>
+{{end}}

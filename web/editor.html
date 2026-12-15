@@ -1,0 +1,159 @@
+{{define "editor"}}<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sửa thiệp — {{.Card.Title}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=League+Spartan:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--wine:#5c1a21;--wine-dk:#2e0f14;--line:#ece3da;--ink:#3a2f2c;--mute:#8a7f78;--soft:#faf6f2;--blue:#3b82f6}
+*{box-sizing:border-box}
+body{margin:0;font:14px 'League Spartan',system-ui,sans-serif;color:var(--ink);height:100vh;display:flex;flex-direction:column;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+.top{height:54px;background:var(--wine-dk);color:#fff;display:flex;align-items:center;gap:10px;padding:0 14px;flex:none}
+.top a,.top button{color:#fff;text-decoration:none}
+.top .title{background:transparent;border:1px solid transparent;color:#fff;font:500 20px 'Cormorant Garamond',serif;padding:4px 8px;border-radius:8px;min-width:240px;max-width:480px;flex:0 1 auto}
+.top .title:hover,.top .title:focus{border-color:rgba(255,255,255,.3);outline:0}
+.top .sp{flex:1}
+.tb{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:7px 12px;cursor:pointer;font-size:13px;white-space:nowrap}
+.tb:hover{background:rgba(255,255,255,.16)}
+.tb:disabled{opacity:.35;cursor:default}
+.tb.gold{background:#d9b382;color:var(--wine-dk);border-color:#d9b382;font-weight:600}
+#status{font-size:12px;opacity:.75;min-width:70px;text-align:right}
+.ed{flex:1;display:grid;grid-template-columns:64px 290px 1fr 300px;min-height:0}
+.rail{background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding-top:8px;gap:2px}
+.rail button{border:0;background:none;width:56px;padding:8px 0;border-radius:10px;cursor:pointer;font-size:10px;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:3px}
+.rail button i{font-style:normal;font-size:18px}
+.rail button.on{background:#f6e9ea;color:var(--wine)}
+.left,.right{background:#fff;overflow:auto;padding:16px}
+.left{border-right:1px solid var(--line)}
+.right{border-left:1px solid var(--line)}
+h2{font:500 24px 'Cormorant Garamond',serif;margin:0 0 4px}
+h3{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--wine);margin:18px 0 8px}
+.hint{color:var(--mute);font-size:12px;margin:0 0 12px}
+.stage{background:#f1ece6 repeating-linear-gradient(45deg,transparent 0 12px,rgba(0,0,0,.025) 12px 13px);overflow:auto;position:relative}
+.stage-in{padding:40px 60px 120px;display:flex;justify-content:center;min-width:min-content}
+#canvas{box-shadow:0 10px 40px -10px rgba(0,0,0,.3);position:relative}
+.edit .blk>*{pointer-events:none}
+.edit .blk .t[contenteditable]{pointer-events:auto;outline:0;cursor:text}
+.edit .blk{cursor:move;touch-action:none}
+.edit .blk:hover{outline:1px dashed rgba(59,130,246,.7)}
+.edit .blk.sel{outline:1.5px solid var(--blue)}
+.edit .sec.cur{outline:2px dashed rgba(92,26,33,.45);outline-offset:-2px}
+.edit .is-hidden{opacity:.35}
+.slabel{position:absolute;left:-1px;top:-1px;background:var(--wine);color:#fff;font:600 10px system-ui;padding:3px 8px;border-radius:0 0 8px 0;z-index:999;pointer-events:none;opacity:0}
+.sec.cur .slabel,.sec:hover .slabel{opacity:.9}
+.edit .blk>.hd{position:absolute;width:12px;height:12px;background:#fff;border:2px solid var(--blue);border-radius:50%;z-index:1000;pointer-events:auto!important}
+.edit .blk>.hd.br{right:-7px;bottom:-7px;cursor:nwse-resize}
+.edit .blk>.hd.r{right:-7px;top:calc(50% - 6px);cursor:ew-resize}
+#guide{position:absolute;top:0;bottom:0;left:50%;width:0;border-left:1px dashed #e11d48;display:none;z-index:1001;pointer-events:none}
+.zoom{position:fixed;right:316px;bottom:16px;background:#fff;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.12);display:flex;align-items:center;gap:4px;padding:4px}
+.zoom button{border:0;background:none;width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:16px}
+.zoom button:hover{background:var(--soft)}
+.zoom span{min-width:46px;text-align:center;font-size:12px}
+#sheetx{display:none}
+@media (max-width:760px){
+  .hide-m,#status,.zoom{display:none!important}
+  .top{gap:6px;padding:0 8px}
+  .top .title{min-width:0;flex:1;font-size:17px}
+  .tb{padding:7px 9px}
+  .ed{grid-template-columns:1fr;padding-bottom:58px}
+  .rail{position:fixed;left:0;right:0;bottom:0;height:58px;z-index:30;flex-direction:row;overflow-x:auto;padding:0 4px;border:0;border-top:1px solid var(--line);scrollbar-width:none}
+  .rail button{flex:none;width:64px}
+  .left,.right{position:fixed;left:0;right:0;bottom:58px;max-height:55vh;z-index:20;display:none;border:0;border-radius:16px 16px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.18)}
+  body[data-sheet=left] .left,body[data-sheet=props] .right{display:block}
+  body[data-sheet=left] #sheetx,body[data-sheet=props] #sheetx{display:block;position:fixed;right:10px;bottom:calc(55vh + 66px);z-index:21;border:0;background:#fff;width:34px;height:34px;border-radius:50%;box-shadow:0 2px 10px rgba(0,0,0,.2);font-size:14px}
+  .stage-in{padding:12px 10px 60vh}
+}
+/* panels */
+.list{display:flex;flex-direction:column;gap:6px}
+.sitem{border:1px solid var(--line);border-radius:10px;background:var(--soft)}
+.sitem.cur{border-color:#e3b9bf;background:#fbf0f1}
+.shead{display:flex;align-items:center;gap:4px;padding:8px 8px 8px 12px;cursor:pointer;font-weight:500}
+.shead span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ib{border:0;background:none;cursor:pointer;width:24px;height:24px;border-radius:6px;color:var(--mute);font-size:13px;padding:0}
+.ib:hover{background:rgba(0,0,0,.06);color:var(--ink)}
+.layers{padding:0 8px 8px 20px}
+.layer{padding:5px 8px;border-radius:6px;cursor:pointer;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#5b504c}
+.layer:hover{background:rgba(0,0,0,.05)}
+.layer.on{background:#ecd5d8;color:var(--wine)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile{border:1px solid var(--line);border-radius:10px;background:var(--soft);padding:12px 10px;cursor:pointer;text-align:left;display:flex;align-items:center;gap:8px;position:relative}
+.tile:hover{border-color:#d7b9a0;background:#fff}
+.tile i{font-style:normal;font-size:17px}
+.tile .crown{position:absolute;top:4px;right:6px;font-size:11px}
+.preset{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--soft);padding:12px 14px;cursor:pointer;text-align:left;margin-bottom:8px}
+.preset:hover{background:#fff;border-color:#d7b9a0}
+.f{margin-bottom:10px}
+.f>label{display:block;font-size:12px;color:var(--mute);margin-bottom:4px}
+.f input:not([type=checkbox]):not([type=color]):not([type=range]),.f select,.f textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.f textarea{min-height:80px;resize:vertical}
+.f input[type=color]{width:44px;height:34px;border:1px solid var(--line);border-radius:8px;padding:2px;background:#fff;vertical-align:middle}
+.f input[type=range]{width:100%}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{flex:1;border:0;background:#fff;padding:7px 0;cursor:pointer}
+.seg button.on{background:#f6e9ea;color:var(--wine);font-weight:600}
+.chk{display:flex;align-items:center;gap:8px;margin:8px 0;cursor:pointer}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 12px;cursor:pointer}
+.btn:hover{background:var(--soft)}
+.btn.pri{background:var(--wine);color:#fff;border-color:var(--wine)}
+.btn.danger{color:#b3261e}
+.btns{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.tabs{display:flex;gap:4px;background:var(--soft);border-radius:999px;padding:3px;margin:10px 0 14px}
+.tabs button{flex:1;border:0;background:none;border-radius:999px;padding:6px 0;cursor:pointer;font-size:12px}
+.tabs button.on{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.08);font-weight:600}
+.swatches{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.swatches button{width:28px;height:28px;border-radius:50%;border:1px solid rgba(0,0,0,.12);cursor:pointer}
+.thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:8px 0}
+.thumbs img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;cursor:pointer}
+.thumbs img:hover{opacity:.6}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:#2e0f14;color:#fff;padding:10px 18px;border-radius:999px;font-size:13px;transition:transform .3s;z-index:2000;max-width:80vw}
+#toast.on{transform:translateX(-50%)}
+.note{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:12px;color:#6b5f5a;margin:8px 0}
+.upl{display:block;border:1.5px dashed #d7c3b6;border-radius:10px;padding:14px;text-align:center;cursor:pointer;color:var(--mute);margin:8px 0}
+.upl:hover{border-color:var(--wine);color:var(--wine)}
+.upl input{display:none}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="tb" href="/dashboard/invitations/{{.Card.ID}}" title="Quản lý thiệp">←</a>
+  <input class="title" id="title" value="{{.Card.Title}}" maxlength="200">
+  <button class="tb" id="undo" title="Hoàn tác (Ctrl+Z)">↶</button>
+  <button class="tb" id="redo" title="Làm lại (Ctrl+Shift+Z)">↷</button>
+  <div class="sp"></div>
+  <span id="status">Đã lưu</span>
+  <a class="tb hide-m" href="/dashboard/invitations/{{.Card.ID}}?tab=send">Quản lý &amp; gửi khách</a>
+  <button class="tb" id="preview">👁<span class="hide-m"> Xem trước</span></button>
+  <button class="tb gold" id="publish">{{if .Card.Published}}Đã xuất bản ✓{{else}}🚀 Xuất bản{{end}}</button>
+</header>
+<div class="ed">
+  <nav class="rail" id="rail">
+    <button data-tab="sections" class="on"><i>☰</i>Các phần</button>
+    <button data-tab="info"><i>✎</i>Thông tin</button>
+    <button data-tab="text"><i>T</i>Văn bản</button>
+    <button data-tab="widgets"><i>▦</i>Tiện ích</button>
+    <button data-tab="bg"><i>◐</i>Nền</button>
+    <button data-tab="music"><i>♫</i>Âm nhạc</button>
+    <button data-tab="effects"><i>✦</i>Hiệu ứng</button>
+    <button data-tab="settings"><i>⚙</i>Trang khách</button>
+  </nav>
+  <aside class="left" id="left"></aside>
+  <main class="stage" id="stage"><div class="stage-in"><div id="canvas" class="edit"></div></div></main>
+  <aside class="right" id="props"></aside>
+</div>
+<div class="zoom"><button id="zout">−</button><span id="zval">100%</span><button id="zin">+</button></div>
+<button id="sheetx" title="Đóng">✕</button>
+<div id="toast"></div>
+<script>
+const CARD = {id: {{.Card.ID}}, slug: {{.Card.Slug}}, published: {{.Card.Published}}}
+const PLAN = {name: {{.Plan.Name}}, can: {{json .Plan.Can}}}
+let DOC = {{json .Doc}}
+</script>
+<script src="/static/render.js"></script>
+<script src="/static/editor.js"></script>
+</body>
+</html>{{end}}

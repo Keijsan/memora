@@ -1,0 +1,13 @@
+{{define "title"}}Đăng nhập{{end}}
+{{define "content"}}
+<form class="form card" method="post" action="/login">
+  <h2>Đăng nhập</h2>
+  {{with .Error}}<div class="err">{{.}}</div>{{end}}
+  <input type="hidden" name="next" value="">
+  <label for="f-email">Email</label><input id="f-email" type="email" name="email" value="{{.Email}}" required autofocus>
+  <label for="f-password">Mật khẩu</label><input id="f-password" type="password" name="password" required>
+  <p><button class="btn" style="width:100%">Đăng nhập</button></p>
+  <p class="center">Chưa có tài khoản? <a href="/register">Đăng ký</a></p>
+</form>
+<script src="/static/next.js"></script>
+{{end}}

@@ -1,0 +1,33 @@
+{{define "title"}}Quản trị tài khoản{{end}}
+{{define "content"}}
+<h1>Quản trị tài khoản</h1>
+<p class="lead">Cấp gói cho tài khoản người dùng. Đổi gói có hiệu lực ngay, kể cả với thiệp đang xuất bản.</p>
+<div class="tiles">
+  {{range .Plans}}<div class="tile-s"><small>Gói {{.Name}}</small><b>{{index $.Count .ID}}</b></div>{{end}}
+</div>
+<form class="inline-form" method="get" action="/admin" style="max-width:520px;margin-bottom:16px">
+  <input name="q" value="{{.Q}}" placeholder="Tìm theo email hoặc tên" aria-label="Tìm tài khoản">
+  <button class="btn sm">Tìm</button>{{if .Q}}<a class="btn sm ghost" href="/admin">Bỏ lọc</a>{{end}}
+</form>
+<table>
+  <tr><th>Tài khoản</th><th>Thiệp</th><th>Ngày tạo</th><th>Gói</th></tr>
+  {{range .Users}}<tr>
+    <td><b>{{.Name}}</b><br><small style="color:var(--mute)">{{.Email}}</small></td>
+    <td>{{.Published}} xuất bản / {{.Cards}}</td>
+    <td>{{.CreatedAt.Format "02/01/2006"}}</td>
+    <td>{{if .IsAdmin}}<span class="chip ok">Admin · gói cao nhất</span>{{else}}
+      <select aria-label="Gói của {{.Email}}" data-id="{{.ID}}" data-was="{{.Plan}}" onchange="setPlan(this)">
+        {{$p := .Plan}}{{range $.Plans}}<option value="{{.ID}}" {{if eq .ID $p}}selected{{end}}>{{.Name}}</option>{{end}}
+      </select> <small class="saved" style="color:var(--mute)"></small>{{end}}</td>
+  </tr>{{else}}<tr><td colspan="4" style="color:var(--mute)">Không có tài khoản nào{{if .Q}} khớp “{{.Q}}”{{end}}.</td></tr>{{end}}
+</table>
+<script>
+async function setPlan(sel) {
+  const note = sel.parentElement.querySelector('.saved')
+  try {
+    await api('PATCH', '/api/admin/users/' + sel.dataset.id, { plan: sel.value })
+    sel.dataset.was = sel.value; note.textContent = 'Đã lưu ✓'; setTimeout(() => note.textContent = '', 1500)
+  } catch { sel.value = sel.dataset.was }
+}
+</script>
+{{end}}

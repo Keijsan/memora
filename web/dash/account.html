@@ -1,0 +1,22 @@
+{{define "title"}}Thông tin cá nhân{{end}}
+{{define "content"}}
+<h1>Tài khoản</h1>
+<p class="lead">{{.User.Email}} · Gói hiện tại <span class="chip">{{.Plan.Name}}</span></p>
+{{if .Saved}}<div class="flash">Đã lưu ✓</div>{{end}}
+{{with .Error}}<div class="err">{{.}}</div>{{end}}
+<form class="panel" method="post" action="/dashboard/account" style="max-width:560px">
+  <h3>Thông tin</h3>
+  <label for="f-name">Tên</label><input id="f-name" name="name" value="{{.User.Name}}" maxlength="100" required>
+  <label for="f-phone">Số điện thoại</label><input id="f-phone" name="phone" value="{{.User.Phone}}" maxlength="20">
+  <label for="f-wedding_date">Ngày cưới dự kiến <small style="color:var(--mute)">(không bắt buộc)</small></label><input id="f-wedding_date" type="date" name="wedding_date" value="{{.User.WeddingDate}}">
+  <p style="color:var(--mute);font-size:13px">Hạn mức: {{.Plan.Cards}} thiệp · {{.Plan.Images}} ảnh/thiệp · {{vnd .Plan.Views}} lượt xem/thiệp</p>
+  <button class="btn sm">Lưu</button>
+</form>
+<form class="panel" method="post" action="/dashboard/password" style="max-width:560px">
+  <h3>Đổi mật khẩu</h3>
+  <label for="f-current">Mật khẩu hiện tại</label><input id="f-current" type="password" name="current" required autocomplete="current-password">
+  <label for="f-new">Mật khẩu mới (8–72 ký tự)</label><input id="f-new" type="password" name="new" minlength="8" maxlength="72" required autocomplete="new-password">
+  <p><button class="btn sm">Đổi mật khẩu</button></p>
+  <small style="color:var(--mute)">Đổi mật khẩu sẽ đăng xuất các thiết bị khác.</small>
+</form>
+{{end}}

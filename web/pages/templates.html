@@ -1,0 +1,11 @@
+{{define "title"}}Mẫu thiệp{{end}}
+{{define "content"}}
+<section class="wrap">
+  <div class="sec-head caps"><span>Bộ sưu tập</span><span>{{len .Templates}} mẫu thiệp</span></div>
+  <h2>Mẫu thiệp</h2>
+  <p class="sub">Bấm vào mẫu để xem thử như khách mời sẽ thấy.</p>
+  <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:28px">
+  {{range .Templates}}<a class="tpl" href="/mau-thiep/{{.ID}}" style="margin:0">{{template "tplface" .}}<span class="label">{{.Name}}</span></a>{{end}}
+  </div>
+</section>
+{{end}}
