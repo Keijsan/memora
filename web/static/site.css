@@ -64,12 +64,14 @@ section{padding:80px 0}
 .phone iframe{width:390px;height:787px;border:0;transform:scale(.712);transform-origin:0 0}
 
 /* templates carousel */
-.tpl-slider{position:relative}
-.tpl-nav{position:absolute;top:calc(50% - 30px);z-index:2;width:44px;height:44px;border-radius:50%;border:1px solid rgba(58,33,41,.15);background:#fff;color:#3a2129;font-size:26px;line-height:1;cursor:pointer;box-shadow:0 6px 16px -6px rgba(58,33,41,.35)}
-.tpl-nav.prev{left:12px}.tpl-nav.next{right:12px}
-.tpl-row{display:flex;justify-content:flex-start;scroll-behavior:smooth;gap:22px;overflow-x:auto;padding:20px 20px 40px;scroll-snap-type:x mandatory;scrollbar-width:none;align-items:flex-start}
-.tpl-row::-webkit-scrollbar{display:none}
-.tpl{flex:0 0 170px;scroll-snap-align:start;text-decoration:none;transition:transform .3s}
+/* infinite marquee: 2 identical sets, track slides -50% = exactly one set */
+.tpl-row{overflow:hidden;padding:20px 0 40px}
+.tpl-track{display:flex;width:max-content;animation:tpl-marquee 90s linear infinite;will-change:transform}
+.tpl-row:hover .tpl-track{animation-play-state:paused}
+.tpl-set{display:flex;align-items:flex-start}
+@keyframes tpl-marquee{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.tpl-row{overflow-x:auto}.tpl-track{animation:none}.tpl-set+.tpl-set{display:none}}
+.tpl{flex:0 0 170px;margin-right:22px;text-decoration:none;transition:transform .3s}
 .tpl:nth-child(even){margin-top:40px}
 .tpl:hover{transform:translateY(-6px)}
 .tpl .face{aspect-ratio:9/16;border-radius:12px;overflow:hidden;box-shadow:0 14px 30px -12px rgba(58,33,41,.4);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px;padding:14px;position:relative}

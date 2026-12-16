@@ -69,19 +69,10 @@
   {{else}}<b style="font-family:{{css .Font}}">WELCOME TO<br><span>OUR WEDDING</span></b><img src="/static/tpl/couple.svg" alt=""><i style="font-family:{{css .Font}}">Gia Huy &amp; Minh Anh</i>{{end}}
 </div>{{end}}
 
-{{define "tplgrid"}}<div class="tpl-slider">
-<button class="tpl-nav prev" type="button" aria-label="Mẫu trước">‹</button>
-<div class="tpl-row">
-{{range .}}<a class="tpl" href="/mau-thiep/{{.ID}}">{{template "tplface" .}}<span class="label">{{.Name}}</span></a>{{end}}
-</div>
-<button class="tpl-nav next" type="button" aria-label="Mẫu sau">›</button>
-<script>(()=>{const box=document.currentScript.parentElement,row=box.querySelector('.tpl-row'),step=()=>row.querySelector('.tpl').offsetWidth+22
-const go=d=>{const end=row.scrollLeft+row.clientWidth>=row.scrollWidth-4
-row.scrollTo({left:d>0&&end?0:row.scrollLeft+d*step(),behavior:'smooth'})}
-box.querySelector('.prev').onclick=()=>go(-1);box.querySelector('.next').onclick=()=>go(1)
-let t;const play=()=>{clearInterval(t);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)t=setInterval(()=>go(1),3000)}
-box.onmouseenter=box.ontouchstart=()=>clearInterval(t);box.onmouseleave=play;play()})()</script>
-</div>{{end}}
+{{define "tplgrid"}}<div class="tpl-row"><div class="tpl-track">
+<div class="tpl-set">{{range .}}<a class="tpl" href="/mau-thiep/{{.ID}}">{{template "tplface" .}}<span class="label">{{.Name}}</span></a>{{end}}</div>
+<div class="tpl-set" aria-hidden="true">{{range .}}<a class="tpl" href="/mau-thiep/{{.ID}}" tabindex="-1">{{template "tplface" .}}<span class="label">{{.Name}}</span></a>{{end}}</div>
+</div></div>{{end}}
 
 {{define "plans"}}
 <div class="sec-head caps"><span>Các gói</span><span>{{len .Plans}} gói</span></div>
