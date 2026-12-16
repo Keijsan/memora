@@ -76,6 +76,10 @@ var templates = []Template{
 	{ID: "son-hy", Name: "Hỷ Sắc Son", Category: "wedding", Tier: "premium", Bg: "#fbf3e4", Fg: "#4a1210", Accent: "#9e1b1b", CoverBg: "#9e1b1b", CoverFg: "#fbf3e4", CoverAccent: "#d9b26a", Font: "Charm", Cover: "son"},
 	{ID: "cinema-love", Name: "Rạp Chiếu Tình Yêu", Category: "wedding", Tier: "premium", Bg: "#0b0b0c", Fg: "#f2efe8", Accent: "#e0b354", CoverBg: "#0b0b0c", CoverFg: "#f2efe8", CoverAccent: "#e0b354", Font: "Playfair Display", Cover: "cinema"},
 	{ID: "boarding-love", Name: "Chuyến Bay Hạnh Phúc", Category: "wedding", Tier: "premium", Bg: "#eaf2f7", Fg: "#1d3557", Accent: "#e76f51", CoverBg: "#1d3557", CoverFg: "#ffffff", CoverAccent: "#e76f51", Font: "Dancing Script", Cover: "boarding"},
+	{ID: "tien-duyen", Name: "Tiên Duyên", Category: "wedding", Tier: "premium", Bg: "#eef1ee", Fg: "#2b3a38", Accent: "#4f8a7a", CoverBg: "#1d2b2a", CoverFg: "#eef1ee", CoverAccent: "#c8ad6e", Font: "Cormorant Garamond", Cover: "xianxia"},
+	{ID: "royal-europe", Name: "Hoàng Gia Châu Âu", Category: "wedding", Tier: "premium", Bg: "#faf6ee", Fg: "#1f2a44", Accent: "#a8843e", CoverBg: "#1f2a44", CoverFg: "#faf6ee", CoverAccent: "#c9a45c", Font: "Cormorant Garamond", Cover: "europe"},
+	{ID: "trong-dong", Name: "Trống Đồng", Category: "wedding", Tier: "premium", Bg: "#f4ead5", Fg: "#4a3320", Accent: "#9c6b2f", CoverBg: "#5a3d22", CoverFg: "#f4ead5", CoverAccent: "#d6a75a", Font: "Lora", Cover: "dongson"},
+	{ID: "sakura-wa", Name: "Sakura Wa", Category: "wedding", Tier: "premium", Bg: "#f7f3ec", Fg: "#232323", Accent: "#c8402f", CoverBg: "#f7f3ec", CoverFg: "#232323", CoverAccent: "#c8402f", Font: "Lora", Cover: "wa"},
 	{ID: "candy", Name: "Candy Birthday", Category: "birthday", Tier: "free", Bg: "#fff2f7", Fg: "#4a2340", Accent: "#e5679b", CoverBg: "#ffd6e6", CoverFg: "#4a2340", Font: "Quicksand"},
 }
 

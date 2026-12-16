@@ -1,5 +1,7 @@
 package main
 
+import "fmt"
+
 // Hand-designed templates: each Template.Cover that appears here gets its own full set of sections
 // instead of buildDoc's shared ones. Coordinates are on the 390px card canvas.
 
@@ -21,6 +23,10 @@ var designs = map[string]design{
 	"son":      {sonSections, M{"opening": "envelope", "falling": "petals"}},
 	"cinema":   {cinemaSections, M{"opening": "curtain", "falling": "none", "vintage": true}},
 	"boarding": {boardingSections, M{"opening": "circle", "falling": "none"}},
+	"xianxia":  {xianxiaSections, M{"opening": "circle", "falling": "fireflies"}},
+	"europe":   {europeSections, M{"opening": "envelope", "falling": "none"}},
+	"dongson":  {dongsonSections, M{"opening": "envelope", "falling": "petals"}},
+	"wa":       {waSections, M{"opening": "circle", "falling": "petals"}},
 }
 
 func in(kind string, d int) M   { return M{"in": kind, "d": d} }
@@ -372,4 +378,360 @@ func boardingSections(t Template, k kit) []any {
 				k.text(20, 150, 350, "Cảm ơn bạn đã đồng hành", 38, M{"font": script, "color": W, "anim": in("draw", 300)}),
 				k.text(40, 270, 310, "Chúc bạn một chuyến bay nhiều niềm vui — hẹn gặp ở điểm đến!", 15, M{"color": W, "o": 0.85, "lh": 1.7, "anim": in("fade", 800)}),
 				k.text(20, 380, 350, "{{groom}} & {{bride}}", 30, M{"font": script, "color": Co, "anim": in("up", 1000)})}))...)
+}
+
+// ---------- Tiên Duyên: xianxia, ink mountains in mist under a full moon ----------
+
+func xianxiaSections(t Template, k kit) []any {
+	N, Mi, J, G, ink := t.CoverBg, t.Bg, t.Accent, t.CoverAccent, t.Fg // night ink, mist, jade, gold
+	const serif = "Cormorant Garamond"
+	// a peak is a square turned 45°; whatever sits below the ridge line is covered by the next layer or a mist band
+	peak := func(cx, ridge, size int, c string, o float64, d int) M {
+		return k.rect(cx-size/2, ridge, size, size, c, M{"r": 45, "o": o, "anim": in("up", d)})
+	}
+	cloud := func(x, y int, c string, o float64, d int) []M {
+		return []M{k.circle(x, y+12, 40, c, M{"o": o, "anim": in("left", d)}), k.circle(x+24, y, 54, c, M{"o": o, "anim": in("left", d)}),
+			k.circle(x+62, y+10, 44, c, M{"o": o, "anim": in("left", d)}), k.rect(x+14, y+34, 84, 20, c, M{"radius": 10, "o": o, "anim": in("left", d)})}
+	}
+	scroll := func(y, h int, d int) []M { // an unrolled hanging scroll: paper between two dark rods
+		return []M{k.rect(48, y+10, 294, h-20, "#f6f1e4", M{"anim": in("zoom", d)}),
+			k.outline(58, y+20, 274, h-40, G, M{"o": 0.7, "anim": in("zoom", d)}),
+			k.rect(36, y, 318, 12, "#3b2a1c", M{"radius": 6, "anim": in("down", d)}),
+			k.rect(36, y+h-12, 318, 12, "#3b2a1c", M{"radius": 6, "anim": in("up", d)})}
+	}
+	head := func(y int, s string) []M {
+		return []M{k.text(20, y, 350, s, 38, M{"font": serif, "italic": true, "color": J, "anim": in("draw", 0)}),
+			k.text(20, y+52, 350, "· 緣 ·", 14, M{"color": G, "ls": 4, "anim": in("fade", 300)})}
+	}
+	mountains := func(base int) []M {
+		// opaque layers, darker toward the viewer, so overlaps read as ridges rather than seams
+		return []M{peak(70, base-190, 240, "#3e5c57", 1, 100), peak(300, base-230, 280, "#3e5c57", 1, 150),
+			peak(180, base-140, 200, "#304a46", 1, 300), peak(360, base-110, 170, "#304a46", 1, 350), peak(10, base-90, 160, "#25393a", 1, 450),
+			k.rect(0, base, 390, 400, N, M{"z": 2})}
+	}
+	return append([]any{
+		k.s("Bìa thiệp", 800, N,
+			[]M{k.circle(205, 80, 170, "#efe7cf", M{"o": 0.2, "anim": slow("fade", 0)}),
+				k.circle(215, 90, 150, "#efe7cf", M{"o": 0.95, "anim": slow("fade", 0)}),
+				k.photo(221, 96, 138, 138, M{"radius": 69, "o": 0.9, "anim": slow("fade", 300)})}, // the couple seen inside the moon
+			cloud(30, 110, Mi, 0.22, 600), cloud(150, 250, Mi, 0.16, 800),
+			mountains(470),
+			[]M{k.rect(0, 380, 390, 130, "linear-gradient(rgba(238,241,238,0), rgba(238,241,238,.22) 60%, rgba(29,43,42,0))", M{"z": 3, "anim": slow("fade", 900)}),
+				k.text(20, 40, 350, "TIÊN DUYÊN", 12, M{"color": G, "ls": 9, "weight": 600, "z": 3}),
+				k.text(28, 210, 40, "一\n見\n鍾\n情", 22, M{"color": G, "lh": 1.25, "z": 3, "anim": slow("down", 400)}),
+				k.text(20, 510, 350, "{{groom}}", 46, M{"font": serif, "italic": true, "color": Mi, "z": 3, "anim": in("pop", 1000)}),
+				k.text(20, 568, 350, "— & —", 18, M{"color": G, "z": 3, "ls": 4, "anim": in("fade", 1300)}),
+				k.text(20, 598, 350, "{{bride}}", 46, M{"font": serif, "italic": true, "color": Mi, "z": 3, "anim": in("pop", 1400)}),
+				k.text(30, 680, 330, "Nhất kiến chung tình · Tam sinh hữu hạnh", 14, M{"font": serif, "italic": true, "color": G, "z": 3, "anim": in("fade", 1700)}),
+				k.text(20, 720, 350, "{{weekday}} · {{dateDot}} · {{time}}", 12, M{"color": Mi, "ls": 3, "z": 3, "o": 0.85, "anim": in("up", 1900)})}),
+
+		k.s("Thiên định", 640, Mi, head(40, "Thiên định"), scroll(140, 330, 200),
+			[]M{k.text(70, 190, 250, "“Ngàn năm tu luyện, chỉ mong một lần gặp được người.\nTừ nay núi cao sông dài, nguyện cùng nhau đi hết.”", 19, M{"font": serif, "italic": true, "color": ink, "lh": 1.6, "z": 3, "anim": in("fade", 600)}),
+				k.text(70, 390, 250, "Trân trọng kính mời {{guestName}}", 14, M{"color": J, "z": 3, "anim": in("up", 800)})},
+			cloud(10, 520, J, 0.12, 400), cloud(270, 540, J, 0.12, 500)),
+
+		k.s("Hai môn phái", 560, N,
+			[]M{k.text(20, 40, 350, "Hai môn phái", 38, M{"font": serif, "italic": true, "color": G, "anim": in("draw", 0)})},
+			func() []M { // two jade tablets
+				var bs []M
+				for i, side := range [][5]string{{"NHÀ TRAI", "{{groomFather}}\n{{groomMother}}", "{{groomFull}}", "right", "Chú rể"}, {"NHÀ GÁI", "{{brideFather}}\n{{brideMother}}", "{{brideFull}}", "left", "Cô dâu"}} {
+					x := 25 + i*180
+					bs = append(bs, k.rect(x, 120, 160, 330, J, M{"radius": 80, "o": 0.9, "anim": in(side[3], 200)}),
+						k.rect(x+8, 128, 144, 314, "transparent", M{"radius": 72, "stroke": G, "strokeW": 1, "anim": in(side[3], 250)}),
+						k.text(x, 175, 160, side[0], 12, M{"color": G, "ls": 4, "weight": 600}),
+						k.text(x+10, 210, 140, side[1], 13, M{"color": Mi, "lh": 1.8}),
+						k.rect(x+60, 280, 40, 1, G, nil),
+						k.text(x, 295, 160, side[4], 12, M{"color": G}),
+						k.text(x+8, 318, 144, side[2], 24, M{"font": serif, "italic": true, "color": Mi, "lh": 1.2}))
+				}
+				return bs
+			}(),
+			cloud(150, 470, Mi, 0.12, 600)),
+
+		k.s("Tiên yến", 760, Mi, head(40, "Tiên yến"),
+			[]M{k.circle(95, 130, 200, "transparent", M{"stroke": J, "strokeW": 1, "anim": in("zoom", 100)}),
+				k.circle(105, 140, 180, "transparent", M{"stroke": G, "strokeW": 1, "o": 0.6, "anim": in("zoom", 200)}),
+				k.text(95, 165, 200, "{{weekday}}", 13, M{"color": J, "ls": 3}),
+				k.text(95, 190, 200, "{{dateDot}}", 30, M{"font": serif, "color": ink, "weight": 600, "anim": in("pop", 400)}),
+				k.text(95, 245, 200, "giờ {{time}}", 15, M{"font": serif, "italic": true, "color": ink}),
+				k.text(30, 360, 330, "{{venue}}", 24, M{"font": serif, "italic": true, "color": J, "anim": in("up", 500)}),
+				k.text(40, 400, 310, "{{address}}", 13, M{"color": ink, "lh": 1.6, "anim": in("up", 600)}),
+				k.box("map", 25, 470, 340, 250, M{"anim": in("up", 300)})}),
+
+		k.s("Đếm ngược", 340, N, mountains(330),
+			[]M{k.text(20, 40, 350, "Ngày tương phùng", 34, M{"font": serif, "italic": true, "color": G, "z": 3}),
+				k.box("countdown", 20, 120, 350, 110, M{"color": Mi, "accent": G, "z": 3, "anim": in("up", 300)})}),
+	}, append(k.essentials(t, Mi, ink, J, head),
+		k.s("Kết thúc", 560, N,
+			[]M{k.circle(120, 50, 150, "#efe7cf", M{"o": 0.9, "anim": slow("fade", 0)})}, cloud(40, 150, Mi, 0.25, 300), cloud(230, 120, Mi, 0.2, 400),
+			[]M{k.text(20, 260, 350, "Đa tạ", 52, M{"font": serif, "italic": true, "color": Mi, "anim": in("draw", 600)}),
+				k.text(40, 350, 310, "Duyên trời đã định, xin mời quý vị cùng chứng giám.", 15, M{"font": serif, "italic": true, "color": G, "lh": 1.7, "anim": in("fade", 900)}),
+				k.text(20, 440, 350, "{{groom}} & {{bride}}", 30, M{"font": serif, "italic": true, "color": Mi, "anim": in("up", 1100)})}))...)
+}
+
+// ---------- Hoàng Gia Châu Âu: palace columns, crown, wax seal, a French-menu programme ----------
+
+func europeSections(t Template, k kit) []any {
+	Nv, Iv, G, Gd, ink := t.CoverBg, t.Bg, t.CoverAccent, t.Accent, t.Fg // navy, ivory, gold, dark gold
+	const serif, script = "Cormorant Garamond", "Pinyon Script"
+	column := func(x, y, h int, c string, d int) []M { // capital, fluted shaft, base
+		bs := []M{k.rect(x-6, y, 48, 14, c, M{"radius": 3, "anim": in("down", d)}), k.rect(x-2, y+14, 40, 8, c, M{"anim": in("down", d)})}
+		for i := 0; i < 4; i++ {
+			bs = append(bs, k.rect(x+3+i*9, y+26, 4, h-52, c, M{"o": 0.85, "anim": in("up", d+80)}))
+		}
+		return append(bs, k.rect(x-2, y+h-26, 40, 8, c, M{"anim": in("up", d)}), k.rect(x-6, y+h-18, 48, 18, c, M{"radius": 3, "anim": in("up", d)}))
+	}
+	flourish := func(y int, c string, d int) []M {
+		return []M{k.rect(70, y, 100, 1, c, M{"anim": in("right", d)}), k.text(170, y-14, 50, "❦", 20, M{"color": c, "anim": in("zoom", d+150)}),
+			k.rect(220, y, 100, 1, c, M{"anim": in("left", d)})}
+	}
+	head := func(y int, s string) []M {
+		return append([]M{k.text(20, y, 350, s, 44, M{"font": script, "color": Gd, "anim": in("draw", 0)})}, flourish(y+72, Gd, 300)...)
+	}
+	return append([]any{
+		k.s("Bìa thiệp", 800, Nv,
+			[]M{k.outline(14, 14, 362, 772, G, M{"o": 0.7}), k.outline(20, 20, 350, 760, G, M{"o": 0.35}),
+				k.text(20, 46, 350, "♛", 34, M{"color": G, "anim": in("stamp", 0)}),
+				k.text(20, 96, 350, "VOUS ÊTES INVITÉS", 11, M{"color": G, "ls": 7, "weight": 600})},
+			column(38, 170, 420, G, 200), column(316, 170, 420, G, 200),
+			[]M{k.rect(30, 150, 330, 10, G, M{"radius": 2, "anim": in("down", 150)}),
+				k.box("shape", 88, 185, 214, 380, M{"shape": "rect", "fill": "transparent", "stroke": G, "strokeW": 1, "arch": true, "anim": in("fade", 400)}),
+				k.photo(96, 193, 198, 364, M{"arch": true, "anim": slow("zoom", 500)}),
+				k.rect(30, 600, 330, 10, G, M{"radius": 2, "anim": in("up", 150)}),
+				k.text(15, 630, 360, "{{groom}} & {{bride}}", 40, M{"font": script, "color": Iv, "anim": slow("draw", 1100)}),
+				k.text(20, 705, 350, "{{weekday}} · {{dateDot}} · {{time}}", 12, M{"color": G, "ls": 3, "anim": in("up", 1500)}),
+				k.text(20, 735, 350, "Trân trọng kính mời {{guestName}}", 14, M{"font": serif, "italic": true, "color": Iv, "o": 0.85, "anim": in("up", 1700)})}),
+
+		k.s("Thư mời", 640, Iv, head(40, "Invitation"),
+			[]M{k.rect(30, 150, 330, 360, "#fffdf8", M{"anim": in("up", 200)}), k.outline(40, 160, 310, 340, Gd, M{"o": 0.5, "anim": in("up", 250)}),
+				k.text(55, 190, 280, "Cùng với gia đình hai bên,", 16, M{"font": serif, "italic": true, "color": ink, "z": 3}),
+				k.text(55, 225, 280, "{{groomFull}}\n&\n{{brideFull}}", 22, M{"font": serif, "color": Nv, "weight": 600, "lh": 1.5, "z": 3, "anim": in("fade", 500)}),
+				k.text(55, 345, 280, "trân trọng kính mời {{guestName}}\nđến dự buổi lễ thành hôn và tiệc chiêu đãi.", 15, M{"font": serif, "italic": true, "color": ink, "lh": 1.7, "z": 3}),
+				k.circle(165, 470, 64, "#8e1f2b", M{"z": 4, "anim": in("stamp", 900)}),
+				k.circle(173, 478, 48, "transparent", M{"stroke": "#c0505c", "strokeW": 2, "z": 4, "anim": in("stamp", 900)}),
+				k.text(165, 486, 64, "♛", 22, M{"color": "#f3d7a6", "z": 5, "anim": in("stamp", 900)})}),
+
+		k.s("Chương trình", 680, Nv,
+			[]M{k.text(20, 40, 350, "Le Programme", 44, M{"font": script, "color": G, "anim": in("draw", 0)})}, flourish(112, G, 300),
+			func() []M { // menu-style lines with dotted leaders
+				var bs []M
+				items := [][2]string{{"Đón khách", "{{time}}"}, {"Lễ thành hôn", "+30 phút"}, {"Tiệc chiêu đãi", "+1 giờ"}, {"Khiêu vũ", "+2 giờ"}, {"Tiễn khách", "+3 giờ"}}
+				for i, it := range items {
+					y, d := 160+i*80, 300+i*150
+					bs = append(bs, k.text(40, y, 200, it[0], 22, M{"font": serif, "italic": true, "color": Iv, "align": "left", "anim": in("right", d)}),
+						k.text(250, y+6, 100, it[1], 14, M{"color": G, "align": "right", "ls": 1, "anim": in("left", d)}))
+					for x := 0; x < 14; x++ {
+						bs = append(bs, k.rect(40+x*22, y+44, 3, 3, G, M{"radius": 2, "o": 0.6, "anim": in("fade", d+100)}))
+					}
+				}
+				return bs
+			}(),
+			[]M{k.text(20, 600, 350, "Giờ ghi trên là gợi ý — sửa theo lịch của bạn", 12, M{"color": Iv, "o": 0.5, "italic": true})}),
+
+		k.s("Hai gia đình", 480, Iv, head(40, "Hai gia đình"),
+			[]M{k.text(15, 150, 175, "NHÀ TRAI", 11, M{"color": Gd, "ls": 4, "weight": 600, "anim": in("right", 200)}),
+				k.text(15, 180, 175, "{{groomFather}}\n{{groomMother}}", 15, M{"font": serif, "lh": 1.7, "color": ink, "anim": in("right", 300)}),
+				k.text(200, 150, 175, "NHÀ GÁI", 11, M{"color": Gd, "ls": 4, "weight": 600, "anim": in("left", 200)}),
+				k.text(200, 180, 175, "{{brideFather}}\n{{brideMother}}", 15, M{"font": serif, "lh": 1.7, "color": ink, "anim": in("left", 300)}),
+				k.rect(195, 150, 1, 110, Gd, M{"o": 0.5}),
+				k.text(20, 300, 350, "♛", 26, M{"color": Gd, "anim": in("stamp", 500)}),
+				k.text(30, 350, 330, "Hân hạnh được đón tiếp quý khách", 16, M{"font": serif, "italic": true, "color": ink, "anim": in("fade", 700)})}),
+
+		k.s("Địa điểm", 720, Iv, head(40, "Le Château"),
+			[]M{k.text(20, 140, 350, "{{venue}}", 26, M{"font": serif, "color": Nv, "weight": 600, "anim": in("up", 200)}),
+				k.text(40, 182, 310, "{{address}}", 14, M{"font": serif, "italic": true, "color": ink, "lh": 1.6, "anim": in("up", 300)}),
+				k.box("map", 30, 260, 330, 300, M{"anim": in("up", 400)}),
+				k.box("countdown", 20, 590, 350, 100, M{"color": Nv, "accent": Gd})}),
+	}, append(k.essentials(t, Iv, ink, Gd, head),
+		k.s("Kết thúc", 520, Nv,
+			[]M{k.outline(14, 14, 362, 492, G, M{"o": 0.7}), k.text(20, 70, 350, "♛", 40, M{"color": G, "anim": in("stamp", 0)}),
+				k.text(20, 140, 350, "Merci", 64, M{"font": script, "color": Iv, "anim": slow("draw", 300)})}, flourish(260, G, 800),
+			[]M{k.text(40, 290, 310, "Sự hiện diện của quý khách là món quà quý giá nhất.", 16, M{"font": serif, "italic": true, "color": Iv, "lh": 1.7, "anim": in("fade", 900)}),
+				k.text(20, 400, 350, "{{groom}} & {{bride}}", 34, M{"font": script, "color": G, "anim": in("up", 1100)})}))...)
+}
+
+// ---------- Trống Đồng: Đông Sơn drum face, betel & areca, the betrothal gifts ----------
+
+func dongsonSections(t Template, k kit) []any {
+	Br, Pa, Bz, Lo, ink := t.CoverBg, t.Bg, t.CoverAccent, "#c96b7c", t.Fg // earth brown, rice paper, bronze, lotus
+	const serif, brush = "Lora", "Charm"
+	drum := func(cx, cy, r int, c string, d int) []M { // concentric rings around a many-pointed star
+		var bs []M
+		for i, rr := range []int{r, r - 10, r - 30, r - 38, r - 60} {
+			bs = append(bs, k.circle(cx-rr, cy-rr, 2*rr, "transparent", M{"stroke": c, "strokeW": 1 + (i+1)%2, "o": 0.85, "anim": in("zoom", d+i*80)}))
+		}
+		star := r - 64
+		for i := 0; i < 14; i++ { // 14 rays: thin rotated bars through the centre
+			bs = append(bs, k.rect(cx-star, cy-1, 2*star, 2, c, M{"r": i * 180 / 14, "anim": in("fade", d+500)}))
+		}
+		return append(bs, k.circle(cx-18, cy-18, 36, c, M{"z": 2, "anim": in("stamp", d+600)}))
+	}
+	lotus := func(y int, c string, d int) []M {
+		return []M{k.rect(80, y+10, 90, 1, c, M{"anim": in("right", d)}), k.text(170, y-6, 50, "❀", 22, M{"color": c, "anim": in("zoom", d+100)}),
+			k.rect(220, y+10, 90, 1, c, M{"anim": in("left", d)})}
+	}
+	head := func(y int, s string) []M {
+		return append([]M{k.text(20, y, 350, s, 36, M{"font": brush, "color": Br, "anim": in("draw", 0)})}, lotus(y+58, Bz, 300)...)
+	}
+	return append([]any{
+		k.s("Bìa thiệp", 800, Br, drum(195, 300, 175, Bz, 0),
+			[]M{k.text(20, 50, 350, "THIỆP BÁO HỶ", 12, M{"color": Bz, "ls": 8, "weight": 600}),
+				k.circle(115, 220, 160, Br, M{"z": 3, "o": 0.92, "anim": in("zoom", 700)}),
+				k.text(115, 245, 160, "{{groom}}", 26, M{"font": brush, "color": Pa, "z": 4, "anim": in("pop", 900)}),
+				k.text(115, 282, 160, "&", 18, M{"color": Bz, "z": 4}),
+				k.text(115, 305, 160, "{{bride}}", 26, M{"font": brush, "color": Pa, "z": 4, "anim": in("pop", 1100)}),
+				k.text(20, 520, 350, "Trăm năm tình viên mãn\nBạc đầu nghĩa phu thê", 20, M{"font": brush, "color": Pa, "lh": 1.6, "anim": in("fade", 1300)})},
+			lotus(615, Bz, 1500),
+			[]M{k.text(20, 650, 350, "{{weekday}} · {{dateDot}} · {{time}}", 13, M{"color": Pa, "ls": 2, "anim": in("up", 1600)}),
+				k.text(20, 700, 350, "Trân trọng kính mời {{guestName}}", 15, M{"font": serif, "italic": true, "color": Bz, "anim": in("up", 1800)})}),
+
+		k.s("Tích trầu cau", 600, Pa, head(40, "Tích trầu cau"),
+			[]M{k.photo(40, 140, 140, 190, M{"radius": 70, "anim": in("right", 200)}),
+				k.photo(210, 170, 140, 190, M{"radius": 70, "anim": in("left", 300)}),
+				k.circle(170, 290, 50, Lo, M{"z": 3, "anim": in("stamp", 700)}),
+				k.text(170, 300, 50, "♥", 20, M{"color": "#fff", "z": 4, "anim": in("stamp", 700)}),
+				k.text(40, 400, 310, "“Miếng trầu là đầu câu chuyện” — như cau quấn quýt bên trầu, chúng mình xin nên duyên vợ chồng, sắt son trọn kiếp.", 16, M{"font": serif, "italic": true, "color": ink, "lh": 1.7, "anim": in("fade", 800)})}),
+
+		k.s("Sính lễ", 540, Br,
+			[]M{k.text(20, 40, 350, "Mâm sính lễ", 36, M{"font": brush, "color": Bz, "anim": in("draw", 0)})}, lotus(98, Bz, 200),
+			func() []M { // a 3×2 grid of round tiles
+				var bs []M
+				gifts := []string{"Trầu cau", "Rượu", "Trà", "Bánh phu thê", "Xôi gấc", "Hoa quả"}
+				for i, g := range gifts {
+					x, y, d := 25+(i%3)*120, 150+(i/3)*190, 300+i*120
+					bs = append(bs, k.circle(x+10, y, 100, "transparent", M{"stroke": Bz, "strokeW": 2, "anim": in("zoom", d)}),
+						k.circle(x+18, y+8, 84, Bz, M{"o": 0.18, "anim": in("zoom", d)}),
+						k.text(x+10, y+36, 100, fmt.Sprint(i+1), 24, M{"font": serif, "color": Bz, "anim": in("pop", d+100)}),
+						k.text(x, y+112, 120, g, 15, M{"font": brush, "color": Pa, "anim": in("up", d+150)}))
+				}
+				return bs
+			}()),
+
+		k.s("Hai họ", 500, Pa, head(40, "Hai họ"),
+			[]M{k.rect(25, 140, 340, 260, "#fbf5e6", M{"radius": 8, "anim": in("up", 100)}), k.outline(33, 148, 324, 244, Bz, M{"radius": 4, "o": 0.6, "anim": in("up", 150)}),
+				k.text(35, 170, 155, "NHÀ TRAI", 11, M{"color": Bz, "ls": 3, "weight": 600}),
+				k.text(35, 196, 155, "{{groomFather}}\n{{groomMother}}", 13, M{"color": ink, "lh": 1.8}),
+				k.text(35, 270, 155, "{{groomFull}}", 22, M{"font": brush, "color": Br, "lh": 1.3}),
+				k.text(200, 170, 155, "NHÀ GÁI", 11, M{"color": Bz, "ls": 3, "weight": 600}),
+				k.text(200, 196, 155, "{{brideFather}}\n{{brideMother}}", 13, M{"color": ink, "lh": 1.8}),
+				k.text(200, 270, 155, "{{brideFull}}", 22, M{"font": brush, "color": Br, "lh": 1.3}),
+				k.rect(195, 170, 1, 190, Bz, M{"o": 0.5})}),
+
+		k.s("Tiệc cưới", 780, Pa, head(40, "Tiệc cưới"), drum(195, 260, 110, Bz, 100),
+			[]M{k.circle(115, 180, 160, Pa, M{"z": 3, "anim": in("zoom", 400)}),
+				k.text(115, 210, 160, "{{weekday}}", 12, M{"color": Bz, "ls": 2, "z": 4}),
+				k.text(115, 232, 160, "{{dateDot}}", 24, M{"font": serif, "color": Br, "weight": 600, "z": 4}),
+				k.text(115, 270, 160, "{{time}}", 18, M{"font": serif, "italic": true, "color": ink, "z": 4}),
+				k.text(30, 400, 330, "{{venue}}", 24, M{"font": brush, "color": Br, "anim": in("up", 600)}),
+				k.text(40, 445, 310, "{{address}}", 13, M{"color": ink, "lh": 1.6, "anim": in("up", 700)}),
+				k.box("map", 25, 510, 340, 230, M{"anim": in("up", 300)})}),
+
+		k.s("Đếm ngược", 340, Br,
+			[]M{k.text(20, 40, 350, "Ngày vui sắp đến", 34, M{"font": brush, "color": Bz})}, lotus(100, Bz, 200),
+			[]M{k.box("countdown", 20, 150, 350, 110, M{"color": Pa, "accent": Bz, "anim": in("up", 300)})}),
+	}, append(k.essentials(t, Pa, ink, Br, head),
+		k.s("Kết thúc", 600, Br, drum(195, 170, 130, Bz, 0),
+			[]M{k.circle(135, 110, 120, Br, M{"z": 3, "anim": in("zoom", 500)}),
+				k.text(135, 140, 120, "囍", 44, M{"color": Bz, "z": 4, "anim": in("stamp", 700)}),
+				k.text(20, 340, 350, "Kính bái", 48, M{"font": brush, "color": Pa, "anim": in("draw", 900)}),
+				k.text(40, 420, 310, "Gia đình chúng tôi xin chân thành cảm tạ.", 15, M{"font": serif, "italic": true, "color": Bz, "lh": 1.7, "anim": in("fade", 1100)}),
+				k.text(20, 490, 350, "{{groom}} & {{bride}}", 30, M{"font": brush, "color": Pa, "anim": in("up", 1300)})}))...)
+}
+
+// ---------- Sakura Wa: torii, a red sun, hanko seal, noren, seigaiha waves ----------
+
+func waSections(t Template, k kit) []any {
+	Wa, Sumi, Ver, Sak := t.Bg, t.Fg, t.Accent, "#f2c4cc" // washi, sumi ink, vermilion, sakura
+	const serif = "Lora"
+	torii := func(x, y, w, h int, c string, d int) []M {
+		return []M{k.rect(x-14, y, w+28, 14, c, M{"radius": 4, "anim": in("down", d)}), // kasagi
+			k.rect(x-4, y+16, w+8, 6, Sumi, M{"anim": in("down", d)}),
+			k.rect(x+8, y+44, w-16, 10, c, M{"anim": in("down", d+100)}), // nuki
+			k.rect(x+w/2-4, y+22, 8, 22, c, M{"anim": in("down", d+100)}),
+			k.rect(x+18, y+22, 14, h-22, c, M{"anim": in("up", d)}), k.rect(x+w-32, y+22, 14, h-22, c, M{"anim": in("up", d)})}
+	}
+	waves := func(y int, c string) []M { // seigaiha: rows of concentric half-circles
+		var bs []M
+		for row := 0; row < 2; row++ {
+			for x := -30 + row*30; x < 420; x += 60 {
+				for i, r := range []int{30, 21, 12} {
+					bs = append(bs, k.circle(x-r, y+row*18-r, 2*r, "transparent", M{"stroke": c, "strokeW": 1.5, "o": 0.55 + 0.15*float64(i), "anim": in("up", 200+row*100)}))
+				}
+			}
+		}
+		return bs
+	}
+	hanko := func(x, y, size int, s string, d int) []M {
+		return []M{k.rect(x, y, size, size, Ver, M{"radius": 6, "r": -6, "anim": in("stamp", d)}),
+			k.outline(x+5, y+5, size-10, size-10, Wa, M{"radius": 4, "r": -6, "anim": in("stamp", d)}),
+			k.text(x, y+size/2-size/5, size, s, size*2/5, M{"color": Wa, "r": -6, "lh": 1, "anim": in("stamp", d)})}
+	}
+	head := func(y int, kanji, s string) []M {
+		return []M{k.text(20, y, 350, kanji, 34, M{"color": Ver, "anim": in("stamp", 0)}),
+			k.text(20, y+52, 350, s, 13, M{"color": Sumi, "ls": 6, "weight": 600, "upper": true, "anim": in("fade", 200)})}
+	}
+	headEss := func(y int, s string) []M { return head(y, "◯", s) }
+	return append([]any{
+		k.s("Bìa thiệp", 800, Wa,
+			[]M{k.circle(105, 120, 180, Ver, M{"o": 0.92, "anim": slow("zoom", 0)})}, torii(55, 90, 280, 470, Ver, 300),
+			[]M{k.photo(115, 200, 160, 230, M{"z": 2, "anim": slow("fade", 700)}),
+				k.text(340, 110, 36, "結\n婚\n式", 22, M{"color": Sumi, "lh": 1.3, "anim": in("down", 500)}),
+				k.text(20, 590, 350, "{{groom}}  ·  {{bride}}", 30, M{"font": serif, "italic": true, "color": Sumi, "anim": in("draw", 1100)}),
+				k.text(20, 640, 350, "{{weekday}} · {{dateDot}} · {{time}}", 12, M{"color": Sumi, "ls": 3, "anim": in("up", 1300)})},
+			hanko(24, 100, 56, "縁", 1500), waves(730, Ver)),
+
+		k.s("Duyên", 560, Wa,
+			[]M{k.text(20, 40, 350, "縁", 110, M{"color": Ver, "o": 0.9, "anim": in("stamp", 0)}),
+				k.text(20, 200, 350, "EN · DUYÊN", 13, M{"color": Sumi, "ls": 8, "weight": 600}),
+				k.rect(175, 232, 40, 2, Ver, nil),
+				k.text(40, 260, 310, "Người Nhật tin rằng có một sợi chỉ đỏ vô hình nối hai người định sẵn sẽ gặp nhau. Sợi chỉ ấy có thể rối, có thể căng — nhưng không bao giờ đứt.", 16, M{"font": serif, "italic": true, "color": Sumi, "lh": 1.8, "anim": in("fade", 400)}),
+				k.text(40, 440, 310, "Trân trọng kính mời {{guestName}}", 15, M{"color": Ver, "anim": in("up", 700)})}),
+
+		k.s("Hai gia đình", 540, Wa, head(40, "家", "Hai gia đình"),
+			func() []M { // noren: split cloth curtains hanging from a rod
+				var bs []M
+				for i, side := range [][4]string{{"NHÀ TRAI", "{{groomFather}}\n{{groomMother}}", "{{groomFull}}", "down"}, {"NHÀ GÁI", "{{brideFather}}\n{{brideMother}}", "{{brideFull}}", "down"}} {
+					x, c := 25+i*180, Sumi
+					if i == 1 {
+						c = Ver
+					}
+					bs = append(bs, k.rect(x-5, 130, 170, 8, "#8a6a4a", M{"radius": 4}),
+						k.rect(x, 138, 78, 300, c, M{"anim": in(side[3], 200+i*150)}), k.rect(x+82, 138, 78, 300, c, M{"anim": in(side[3], 260+i*150)}),
+						k.text(x, 170, 160, side[0], 12, M{"color": Wa, "ls": 4, "weight": 600, "z": 2}),
+						k.text(x+6, 205, 148, side[1], 13, M{"color": Wa, "lh": 1.8, "z": 2}),
+						k.circle(x+60, 290, 40, Wa, M{"z": 2, "o": 0.9}),
+						k.text(x+60, 298, 40, map[int]string{0: "郎", 1: "嫁"}[i], 18, M{"color": c, "z": 3}),
+						k.text(x+6, 345, 148, side[2], 20, M{"font": serif, "italic": true, "color": Wa, "lh": 1.3, "z": 2}))
+				}
+				return bs
+			}()),
+
+		k.s("Lịch trình", 620, Sumi,
+			[]M{k.text(20, 40, 350, "式", 34, M{"color": Ver}), k.text(20, 92, 350, "LỊCH TRÌNH", 13, M{"color": Wa, "ls": 6, "weight": 600})},
+			func() []M { // four cards in a 2×2 grid
+				var bs []M
+				items := [][3]string{{"受付", "Đón khách", "{{time}}"}, {"挙式", "Lễ cưới", "+30 phút"}, {"披露宴", "Tiệc cưới", "+1 giờ"}, {"乾杯", "Nâng ly", "+1 giờ 30"}}
+				for i, it := range items {
+					x, y, d := 25+(i%2)*175, 150+(i/2)*200, 200+i*150
+					bs = append(bs, k.rect(x, y, 165, 180, Wa, M{"radius": 4, "anim": in("up", d)}),
+						k.text(x, y+20, 165, it[0], 24, M{"color": Ver, "anim": in("fade", d+100)}),
+						k.text(x, y+75, 165, it[1], 18, M{"font": serif, "italic": true, "color": Sumi}),
+						k.rect(x+62, y+115, 40, 1, Ver, nil),
+						k.text(x, y+128, 165, it[2], 14, M{"color": Sumi, "ls": 1, "weight": 600}))
+				}
+				return bs
+			}()),
+
+		k.s("Địa điểm", 760, Wa, head(40, "場", "Địa điểm"),
+			[]M{k.text(20, 140, 350, "{{venue}}", 24, M{"font": serif, "italic": true, "color": Sumi, "anim": in("up", 200)}),
+				k.text(40, 180, 310, "{{address}}", 13, M{"color": Sumi, "lh": 1.6, "anim": in("up", 300)}),
+				k.box("map", 25, 250, 340, 300, M{"anim": in("up", 400)}),
+				k.box("countdown", 20, 590, 350, 100, M{"color": Sumi, "accent": Ver})}),
+	}, append(k.essentials(t, Wa, Sumi, Ver, headEss),
+		k.s("Kết thúc", 560, Wa,
+			[]M{k.circle(135, 60, 120, Ver, M{"anim": slow("zoom", 0)}),
+				k.text(20, 220, 350, "ありがとう", 30, M{"color": Sumi, "ls": 6, "anim": in("pop", 500)}),
+				k.text(20, 270, 350, "Cảm ơn bạn", 40, M{"font": serif, "italic": true, "color": Ver, "anim": in("draw", 800)}),
+				k.text(40, 340, 310, "Mong được gặp bạn dưới tán hoa anh đào ngày chúng mình về chung một nhà.", 15, M{"font": serif, "italic": true, "color": Sumi, "lh": 1.7, "anim": in("fade", 1000)})},
+			hanko(165, 420, 60, "寿", 1300), waves(530, Sak)))...)
 }

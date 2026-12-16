@@ -105,6 +105,18 @@ section{padding:80px 0}
 .ph-boarding .pass em{display:block;width:100%;color:#fff;font:600 9px sans-serif;font-style:normal;padding:6px 0;letter-spacing:.15em}
 .ph-boarding .pass b{font:600 18px Montserrat,sans-serif;margin:16px 0;letter-spacing:.05em}
 .ph-boarding .bars{width:80%;height:28px;background:repeating-linear-gradient(90deg,#1d3557 0 2px,transparent 2px 4px,#1d3557 4px 5px,transparent 5px 8px)}
+.ph-xianxia .moon{width:58px;height:58px;border-radius:50%;background:#efe7cf;box-shadow:0 0 0 8px rgba(239,231,207,.12);align-self:flex-end;margin:6px 14px 0 0}
+.ph-xianxia .hills{width:calc(100% + 36px);height:80px;margin-top:-14px;background:linear-gradient(#3e5c57,#1d2b2a);clip-path:polygon(0 70%,18% 30%,32% 55%,52% 5%,70% 45%,84% 25%,100% 55%,100% 100%,0 100%)}
+.ph-xianxia i{font-size:20px;font-style:italic;white-space:nowrap;margin-top:12px}
+.ph-europe .cols{display:block;width:100%;padding:6px 22px;border-top:4px solid;border-bottom:4px solid;margin-top:8px;background:repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 5px) left/16px 100% no-repeat,repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 5px) right/16px 100% no-repeat}
+.ph-europe img{width:100%;aspect-ratio:3/4;border-radius:999px 999px 0 0}
+.ph-europe i{font-size:19px;white-space:nowrap;margin-top:8px}
+.ph-dongson .drum{width:130px;height:130px;border-radius:50%;margin-top:14px;display:grid;place-items:center;border:1.5px solid;box-shadow:inset 0 0 0 8px #5a3d22,inset 0 0 0 9px currentColor,inset 0 0 0 20px #5a3d22,inset 0 0 0 21px currentColor;background:repeating-conic-gradient(currentColor 0 1.5deg,transparent 1.5deg 25.7deg)}
+.ph-dongson .drum i{background:#5a3d22;border-radius:50%;width:74px;height:74px;display:grid;place-items:center;font-size:15px;line-height:1.1!important;color:#f4ead5;font-style:normal}
+.ph-wa .torii{display:block;width:100%;padding:16px 18px 0;border-top:7px solid #c8402f;background:linear-gradient(#c8402f,#c8402f) 6px 0/7px 100% no-repeat,linear-gradient(#c8402f,#c8402f) right 6px top 0/7px 100% no-repeat,radial-gradient(circle at 50% 30%,#c8402f 34%,transparent 35%);margin-top:8px}
+.ph-wa img{width:100%;aspect-ratio:3/4}
+.ph-wa i{font-size:16px;font-style:italic;white-space:nowrap;margin-top:8px}
+.ph-wa .hanko{background:#c8402f;color:#f7f3ec;width:26px;height:26px;border-radius:3px;display:grid;place-items:center;font-size:14px;rotate:-6deg;margin-top:6px}
 .tpl .label{display:block;margin-top:12px;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .badge{position:absolute;top:10px;right:10px;font-size:9px;background:var(--gold);color:#fff;border-radius:999px;padding:2px 7px;z-index:1;letter-spacing:.1em}
 

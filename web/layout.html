@@ -66,6 +66,10 @@
   {{else if eq .Cover "son"}}<small style="color:{{$ca}}">Lễ thành hôn</small><span class="seal-x" style="background:{{$ca}};color:{{.CoverBg}}">囍</span><i style="font-family:Charm,cursive">Gia Huy<br>&amp;<br>Minh Anh</i>
   {{else if eq .Cover "cinema"}}<small>Starring</small><i style="font-family:'Playfair Display',serif;font-style:italic;font-size:30px">Forever</i><b style="color:{{$ca}}">STARTS NOW</b><small>Gia Huy · Minh Anh</small>
   {{else if eq .Cover "boarding"}}<small>Boarding pass</small><span class="pass"><em style="background:{{$ca}}">♥ 1403</em><b>ANH <span style="color:{{$ca}}">✈</span> EM</b><span class="bars"></span></span>
+  {{else if eq .Cover "xianxia"}}<small style="color:{{$ca}}">Tiên duyên</small><span class="moon"></span><span class="hills"></span><i style="font-family:'Cormorant Garamond',serif">Gia Huy &amp; Minh Anh</i>
+  {{else if eq .Cover "europe"}}<small style="color:{{$ca}}">♛ Vous êtes invités</small><span class="cols" style="color:{{$ca}}"><img src="/static/tpl/couple.svg" alt=""></span><i style="font-family:'Pinyon Script',cursive">Gia Huy &amp; Minh Anh</i>
+  {{else if eq .Cover "dongson"}}<small style="color:{{$ca}}">Thiệp báo hỷ</small><span class="drum" style="color:{{$ca}}"><i style="font-family:Charm,cursive">Gia Huy<br>&amp;<br>Minh Anh</i></span>
+  {{else if eq .Cover "wa"}}<span class="torii"><img src="/static/tpl/couple.svg" alt=""></span><i style="font-family:Lora,serif">Gia Huy · Minh Anh</i><span class="hanko">縁</span>
   {{else}}<b style="font-family:{{css .Font}}">WELCOME TO<br><span>OUR WEDDING</span></b><img src="/static/tpl/couple.svg" alt=""><i style="font-family:{{css .Font}}">Gia Huy &amp; Minh Anh</i>{{end}}
 </div>{{end}}
 
